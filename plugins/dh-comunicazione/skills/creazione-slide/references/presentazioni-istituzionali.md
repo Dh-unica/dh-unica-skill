@@ -39,6 +39,10 @@ seminari, incontri con enti e professionisti. Si leggono **prima di scrivere i t
 - **Non distinguere tra lavoro fatto e lavoro da fare** (pilota contro sviluppi futuri): si presenta il
   metodo e il lavoro nel suo insieme. Lo stato di avanzamento è materia di un SAL, non di una
   presentazione pubblica, a meno che l'utente lo chieda.
+- **Niente slide sull'organizzazione interna del lavoro** (chi fa che cosa nella squadra, ruoli degli agenti AI
+  e delle persone) **né riepiloghi «in N punti»** del metodo davanti a un pubblico esterno: in una revisione
+  sono state tolte entrambe. Il metodo si mostra con il caso e con il prima e dopo; se una di queste slide
+  sembra utile, si chiede prima.
 - **Fonti a schermo solo pubbliche ed esterne**: segnature d'archivio, pubblicazioni con autore e anno,
   dataset con l'ente che li rilascia, standard e carte internazionali. Mai «fonte: sito del DH, pagina X»
   come giustificazione di cifre del Centro.
@@ -63,10 +67,15 @@ seminari, incontri con enti e professionisti. Si leggono **prima di scrivere i t
   nuovo. Il modo di oggi allo stesso modo, e poi elemento per elemento (che cosa fa, con quali strumenti e
   formati). Qui una microapp aiuta più di un elenco (vedi §5).
 - **Una chiusura di respiro.** L'ultima slide allarga lo sguardo e torna al ruolo del Centro. Esempio
-  riuscito: la difficoltà umana a leggere i fenomeni esponenziali (la pandemia di Covid-19, la scacchiera
-  e il grano, la crescita delle capacità degli agenti AI), per dire che l'AI non è uno strumento in più
-  per l'umanistica digitale ma cambia il modo di fare ricerca, e che nel DH ci sono le competenze per
-  leggere quella curva.
+  riuscito: la difficoltà umana a leggere i fenomeni esponenziali (la crescita di Internet dal 1981 al
+  2000, la pandemia di Covid-19, la crescita delle capacità degli agenti AI), per dire che l'AI non è uno
+  strumento in più per l'umanistica digitale ma cambia il modo di fare ricerca, e che nel DH ci sono le
+  competenze per leggere quella curva.
+- **Esempi storici e documentati, non apologhi.** Accanto a un fatto storico (la pandemia) va un altro
+  fatto storico con dati da fonte primaria, non una leggenda o un esperimento mentale: la scacchiera e il
+  grano è stata scartata e sostituita dalla crescita di Internet (213 computer nel 1981, 72 milioni nel
+  2000: RFC 1296 e ISC Internet Domain Survey), con una previsione sbagliata dell'epoca citata con fonte
+  (un economista che nel 1998 paragonava Internet al fax). Fra più esempi si segue l'ordine cronologico.
 - **Dati verificati sulla fonte primaria** e citati: per esempio il CSV della Protezione Civile per i casi
   di Covid-19, gli studi originali per le misure sull'AI. Un grafico di tendenza si dichiara come tale
   («retta della tendenza, non misure»).
@@ -84,6 +93,11 @@ seminari, incontri con enti e professionisti. Si leggono **prima di scrivere i t
   - un testo lungo in fondo alla slide che copre la riga delle fonti;
   - etichette dei grafici tagliate al bordo (l'ultima data va allineata a destra) o attraversate da una
     linea del grafico.
+- **La scala di un grafico si dichiara a schermo.** Un grafico in scala logaritmica che non lo dice sembra
+  una crescita lineare, e l'esponenziale non si vede. Per una crescita esponenziale: si parte dalla scala
+  lineare (la curva piatta che poi sale quasi verticale), con un selettore «Lineare | Logaritmica»; sopra il
+  grafico una riga dice la scala in uso e, in quella logaritmica, quanto vale ogni riga («ogni riga × 10»).
+  Le etichette si spostano con la scala, perché non tocchino la curva in nessuna delle due.
 - **Il colore del testo si dichiara sulla slide**, non si eredita dal `body`: così le copie della slide
   (miniature, vista per chi parla) restano leggibili su qualsiasi sfondo.
 - **Un contenuto che non entra si spezza** in due slide (per esempio «la ricerca di allora» e «come si
@@ -127,7 +141,14 @@ seconda finestra: note, slide corrente e successiva in miniatura, tempo trascors
 allineano con `localStorage`. La vista si apre **sulla slide già in proiezione**: se partisse dalla prima
 la scriverebbe in `localStorage` e riporterebbe indietro la finestra proiettata.
 
-Di riserva si prepara sempre un **PDF** fatto dalle stesse slide.
+Di riserva si preparano sempre un **PDF** e una **versione PowerPoint (PPTX)**, fatti dalle stesse foto
+delle slide a 1920 × 1080, così coincidono con quello che si proietta. Nel PPTX ogni slide è la sua foto a
+piena pagina, con il titolo nella struttura (un segnaposto coperto dalla foto), il testo a schermo come
+testo alternativo e le note per chi parla, con il tempo previsto, nelle note di PowerPoint. Un passaggio
+interattivo che regge il discorso (per esempio il passaggio alla scala logaritmica) si riproduce con la foto
+dello stato successivo che compare in dissolvenza al clic; per le altre slide interattive le note avvertono
+che in PowerPoint la slide è ferma. I testi delle foto non si modificano: si copiano dal testo delle slide
+generato dalla pagina.
 
 ## 7. Controllo prima della consegna
 
@@ -135,5 +156,9 @@ Di riserva si prepara sempre un **PDF** fatto dalle stesse slide.
 2. Prova dei comandi nel browser (§6): clic sui due lati, pulsanti, anteprima, Esc.
 3. Ricerca nel testo e nelle note di riferimenti interni e di parole escluse (§2): nomi di riunioni,
    «call», «in arrivo», «prossima attivazione», progetti non pubblicati, formule di lavoro.
-4. Fonti a schermo: solo pubbliche ed esterne; provenienza interna nei commenti.
-5. Relatore, promotori e loghi in copertina e nei crediti.
+4. Fonti a schermo: solo pubbliche ed esterne; provenienza interna nei commenti. Esempi storici con dati
+   da fonte primaria, nessun apologo.
+5. Grafici: scala dichiarata a schermo, etichette che non toccano la curva in nessuna scala.
+6. Relatore, promotori e loghi in copertina e nei crediti.
+7. PDF e PPTX rifatti dopo l'ultima modifica e aperti per controllo (il PPTX anche con il validatore della
+   skill pptx); il clic animato va provato in PowerPoint.
