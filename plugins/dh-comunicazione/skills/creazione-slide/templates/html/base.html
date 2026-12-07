@@ -23,6 +23,12 @@
   </div>
   <div class="nav-counter" id="counter">1 / 1</div>
   <button class="nav-fullscreen" id="fsBtn" aria-label="Fullscreen">&#9974; Fullscreen</button>
+  <button class="nav-preview" id="previewBtn" aria-label="Anteprima delle slide">&#9638; Anteprima</button>
+
+  <div class="preview" id="preview" hidden>
+    <header><h2>Anteprima delle slide</h2><p>Clic su una slide per andarci · G o Esc per chiudere</p></header>
+    <div class="preview-grid" id="previewGrid"></div>
+  </div>
 
   <script>
   (function () {
@@ -31,6 +37,10 @@
     const next = document.getElementById('nextBtn');
     const counter = document.getElementById('counter');
     const fsBtn = document.getElementById('fsBtn');
+    const preview = document.getElementById('preview');
+    const previewGrid = document.getElementById('previewGrid');
+    const previewBtn = document.getElementById('previewBtn');
+    const THUMB_W = 320;
     let idx = 0;
     const SLIDE_W = 1920, SLIDE_H = 1080;
 
@@ -48,9 +58,81 @@
       next.disabled = idx === slides.length - 1;
       history.replaceState(null, '', '#' + (idx + 1));
     }
-    prev.addEventListener('click', () => show(idx - 1));
-    next.addEventListener('click', () => show(idx + 1));
+    prev.addEventListener('click', (e) => { e.stopPropagation(); show(idx - 1); });
+    next.addEventListener('click', (e) => { e.stopPropagation(); show(idx + 1); });
+
+    // Clic sulla metà destra o sinistra: avanti o indietro. Non su link, pulsanti ed elementi interattivi,
+    // né dopo un trascinamento o con del testo selezionato.
+    const INTERATTIVI = 'a, button, input, select, textarea, label, video, audio, summary, [data-interattivo], .preview';
+    let partenza = null;
+    document.addEventListener('pointerdown', (e) => { partenza = { x: e.clientX, y: e.clientY }; });
+    document.addEventListener('click', (e) => {
+      if (!preview.hidden || e.button !== 0) return;
+      if (e.target.closest && e.target.closest(INTERATTIVI)) return;
+      if (partenza && Math.hypot(e.clientX - partenza.x, e.clientY - partenza.y) > 6) return;
+      const sel = window.getSelection && window.getSelection();
+      if (sel && String(sel).trim()) return;
+      show(idx + (e.clientX < window.innerWidth / 2 ? -1 : 1));
+    });
+
+    // Anteprima: copie delle slide, rimpicciolite, nello stato finale
+    function miniatura(i) {
+      const cornice = document.createElement('div');
+      cornice.className = 'preview-thumb';
+      cornice.style.width = THUMB_W + 'px';
+      cornice.style.height = Math.round(THUMB_W * SLIDE_H / SLIDE_W) + 'px';
+      cornice.style.counterReset = 'slide ' + i; // il numero nel piè di pagina resta quello della slide
+      const palco = document.createElement('div');
+      palco.className = 'preview-stage';
+      palco.style.transform = 'scale(' + (THUMB_W / SLIDE_W) + ')';
+      const copia = slides[i].cloneNode(true);
+      copia.classList.add('active', 'copy');
+      copia.removeAttribute('id');
+      copia.setAttribute('aria-hidden', 'true');
+      copia.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+      copia.querySelectorAll('video, audio').forEach(el => el.removeAttribute('autoplay'));
+      palco.appendChild(copia);
+      cornice.appendChild(palco);
+      return cornice;
+    }
+    function titolo(s, i) {
+      const h = s.querySelector('h1, h2');
+      return (i + 1) + (h ? ' · ' + h.textContent.trim().replace(/\s+/g, ' ') : '');
+    }
+    function apriAnteprima() {
+      previewGrid.innerHTML = '';
+      slides.forEach((s, i) => {
+        const voce = document.createElement('button');
+        voce.type = 'button';
+        voce.className = 'preview-item' + (i === idx ? ' current' : '');
+        voce.setAttribute('aria-label', 'Vai alla slide ' + titolo(s, i));
+        voce.appendChild(miniatura(i));
+        const didascalia = document.createElement('span');
+        didascalia.className = 'preview-title';
+        didascalia.textContent = titolo(s, i);
+        voce.appendChild(didascalia);
+        voce.addEventListener('click', (e) => { e.stopPropagation(); chiudiAnteprima(); show(i); });
+        previewGrid.appendChild(voce);
+      });
+      preview.hidden = false;
+      document.body.classList.add('with-preview');
+      const attuale = previewGrid.querySelector('.current');
+      if (attuale) { attuale.focus(); attuale.scrollIntoView({ block: 'center' }); }
+    }
+    function chiudiAnteprima() {
+      preview.hidden = true;
+      document.body.classList.remove('with-preview');
+    }
+    previewBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (preview.hidden) apriAnteprima(); else chiudiAnteprima();
+    });
+
     document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'g' || e.key === 'G') { e.preventDefault(); if (preview.hidden) apriAnteprima(); else chiudiAnteprima(); return; }
+      if (e.key === 'Escape' && !preview.hidden) { chiudiAnteprima(); return; }
+      if (!preview.hidden) return; // con l'anteprima aperta i tasti servono a muoversi nella griglia
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(idx + 1); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(idx - 1); }
       else if (e.key === 'Home') { show(0); }
@@ -64,7 +146,7 @@
         if (document.exitFullscreen) document.exitFullscreen();
       }
     }
-    fsBtn.addEventListener('click', toggleFullscreen);
+    fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
     window.addEventListener('resize', fitScale);
     fitScale();
     const hash = parseInt((location.hash || '').replace('#', ''), 10);

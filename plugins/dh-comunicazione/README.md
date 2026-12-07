@@ -10,7 +10,10 @@
 
 Crea presentazioni con l'identità visiva del DH UNICA: palette blu, titoli Lora con barra verticale,
 Titillium Web, logo DH. Parte da un tema, da materiali o da una presentazione esistente (.pptx o .pdf)
-da rifare in stile DH. Consegna una presentazione HTML da proiettare, oppure Markdown (Marp) o PDF.
+da rifare in stile DH. Consegna una presentazione HTML da proiettare (avanti e indietro con le frecce,
+con un clic sui lati della slide o con i pulsanti, anteprima di tutte le slide con `G`), oppure Markdown
+(Marp) o PDF. Per le presentazioni fuori dal Centro applica le regole del registro istituzionale: relatore
+e promotori in copertina, nessun riferimento interno, cifre spiegate con laboratori, strumenti e pratiche.
 
 ## Quando usarla
 
@@ -50,7 +53,9 @@ oppure usa il comando `/dh-comunicazione:creazione-slide`.
 1. Punto di partenza: tema, materiali o presentazione esistente da ricreare.
 2. Formato di uscita: HTML (consigliato), Marp o PDF.
 3. Occasione e durata: pubblico e numero indicativo di slide.
-4. Copertina e chiusura: titolo, autori con ruolo, contatti e sito.
+4. Copertina e chiusura: titolo, relatore con titolo accademico, autori con ruolo, contatti e sito.
+5. Promotori: chi promuove il progetto, il ruolo del DH e il file del logo.
+6. Pubblico esterno o riunione interna del Centro.
 
 ## Cosa modifica
 
@@ -71,7 +76,10 @@ licenza MIT del repository: si usano solo per materiali del DH.
 
 ## Limiti noti
 
-- Solo i 9 layout del catalogo: contenuti molto diversi vanno spezzati o adattati.
+- Solo i 9 layout del catalogo: contenuti molto diversi vanno spezzati o adattati. Le microapp
+  (animazioni e interazioni dentro una slide) si fanno a mano, solo su richiesta.
+- Il renderer non gestisce ancora le note per chi parla né la vista per chi parla in una seconda
+  finestra: per ora si aggiungono a mano, come descritto nel file di riferimento della skill.
 - Dai PDF non si estraggono le immagini incorporate: servono gli originali o i ritagli delle pagine.
 - I font arrivano da Google Fonts: senza connessione la resa usa font di sistema.
 

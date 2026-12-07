@@ -24,7 +24,8 @@ Genera presentazioni nello stile grafico ufficiale **DH UNICA** (dh.unica.it). R
 1. **Si chiede, non si indovina**: le scelte variabili (sezione «Domande all'avvio») passano da
    `AskUserQuestion`, sempre con un'opzione «(Consigliata)».
 2. **Non inventare nuovi layout**: usa solo quelli del catalogo. Se un contenuto non entra bene, spezzalo
-   in più slide.
+   in più slide. Unica eccezione: una microapp (animazione o interazione dentro una slide) che l'utente
+   chiede o approva, con le regole del §5 di `${CLAUDE_SKILL_DIR}/references/presentazioni-istituzionali.md`.
 3. **Non cambiare la palette**: navy, indaco e azzurro sono il brand. Override solo con
    `theme.navy/blue/blue_mid/cyan`.
 4. **Font**: sempre Lora (display) e Titillium Web (UI), niente altri Google Fonts. Il serif è solo per
@@ -34,6 +35,20 @@ Genera presentazioni nello stile grafico ufficiale **DH UNICA** (dh.unica.it). R
    del Centro e si usano solo per materiali del DH.
 7. **Ricreazione da un deck esistente**: priorità alla **fedeltà del contenuto**; cambia la grafica,
    non i fatti.
+8. **Registro istituzionale, niente riferimenti interni**: prima di scrivere i testi leggi
+   `${CLAUDE_SKILL_DIR}/references/presentazioni-istituzionali.md`. In sintesi:
+   - le formule usate da chi commissiona per spiegare un'idea («il punto di vista del DH») non vanno a
+     schermo: si traducono in occhielli istituzionali e in contenuti concreti;
+   - né a schermo né nelle note si citano call, riunioni, registrazioni, stato del sito o dei materiali,
+     regole e fonti interne, progetti non ancora pubblicati;
+   - non si distingue tra ciò che è attivo e ciò che arriverà, né tra lavoro fatto e da fare;
+   - le cifre riassuntive («18 applicativi») si esplodono in laboratori, strumenti e pratiche;
+   - a schermo solo fonti pubbliche ed esterne.
+9. **Relatore e promotori in copertina**: il relatore con titolo accademico ed etichetta «Relatore»; se il
+   progetto è di un altro soggetto, una frase che dichiara i ruoli e il logo del promotore, che torna nei
+   crediti. Il logo del promotore lo fornisce l'utente.
+10. **Si controlla a schermo**: screenshot di ogni slide a 1920 × 1080 guardati uno per uno (sovrapposizioni,
+    testo sulle fonti, etichette tagliate), prova dei comandi nel browser. Il codice da solo non basta.
 
 ## Domande all'avvio
 
@@ -42,7 +57,12 @@ Genera presentazioni nello stile grafico ufficiale **DH UNICA** (dh.unica.it). R
 2. **Formato di uscita**: HTML (consigliato, massima fedeltà), Marp (Markdown modificabile) o
    PDF finale.
 3. **Occasione e durata**: pubblico (convegno, lezione, riunione) e numero indicativo di slide.
-4. **Copertina e chiusura**: titolo, autori con ruolo, contatti e sito da mostrare.
+4. **Copertina e chiusura**: titolo, relatore con titolo accademico, autori con ruolo, contatti e sito
+   da mostrare.
+5. **Promotori**: se il progetto è di un altro soggetto (associazione, ente, comune), nome, ruolo del DH
+   (per esempio «supporto tecnologico») e file del logo.
+6. **Pubblico esterno o interno**: per un pubblico esterno valgono per intero le regole 8 e 9; per una
+   riunione interna del Centro si possono citare stato dei lavori e scadenze.
 
 ## Design system (fisso, non reinventarlo)
 
@@ -88,6 +108,9 @@ Genera presentazioni nello stile grafico ufficiale **DH UNICA** (dh.unica.it). R
 ## Procedura
 
 Serve `python3` con PyYAML (`pip install pyyaml`) per i deck in YAML; i JSON non hanno dipendenze.
+
+Prima di scrivere i testi, in entrambi i casi, leggi
+`${CLAUDE_SKILL_DIR}/references/presentazioni-istituzionali.md`.
 
 ### Caso A: tema, istruzioni o materiali
 
@@ -142,10 +165,28 @@ marp deck.md --theme dh-unica-theme.css --pdf --allow-local-files
 
 ### Verifica
 
-Apri l'HTML nel browser: scala in automatico al viewport, si naviga con frecce o spazio, `F` attiva il
-fullscreen. Per controllare la resa, converti in PDF e ispeziona le pagine.
+Apri l'HTML nel browser: scala in automatico al viewport. Comandi:
+
+- frecce, spazio, PagSu e PagGiù, oppure un clic sulla metà destra o sinistra della slide, o i pulsanti
+  ‹ › ai lati: avanti e indietro;
+- `G`, o il pulsante «Anteprima»: griglia di tutte le slide in miniatura, clic per andarci, `Esc` per
+  chiudere;
+- `F`: schermo intero; `#n` nell'indirizzo apre la slide n.
+
+Poi il controllo del §7 di `${CLAUDE_SKILL_DIR}/references/presentazioni-istituzionali.md`:
+
+1. screenshot di ogni slide a 1920 × 1080 (per esempio con `playwright-cli` o Chrome headless), guardati
+   uno per uno;
+2. prova dei comandi;
+3. ricerca nel testo di riferimenti interni e parole escluse;
+4. fonti a schermo solo pubbliche;
+5. relatore, promotori e loghi.
+
+Per il PDF di riserva converti l'HTML e ispeziona le pagine.
 
 ## Output per l'utente
 
 Percorso dei file prodotti (HTML/Marp/PDF), numero di slide e layout usati, eventuali contenuti
-rimasti fuori o spezzati in più slide, e come modificarli (file YAML del deck).
+rimasti fuori o spezzati in più slide, e come modificarli (file YAML del deck). Riporta anche l'esito
+dei controlli (screenshot guardati, difetti corretti, comandi provati) e i dati da far confermare a chi
+conosce la materia.
