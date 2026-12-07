@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.2.0] - 2026-12-07
+
+### Aggiunto
+- `references/presentazioni-istituzionali.md`: esempi storici e documentati al posto degli apologhi (la
+  scacchiera e il grano sostituita dalla crescita di Internet 1981-2000), scala dei grafici dichiarata a
+  schermo con selettore lineare/logaritmica, niente slide sull'organizzazione interna né riepiloghi «in N
+  punti» per un pubblico esterno, versione PPTX di riserva fatta dalle foto delle slide (titoli, testo
+  alternativo, note per chi parla, clic animato per il passaggio essenziale), controlli corrispondenti.
+
 ## [1.1.0] - 2026-12-07
 
 ### Aggiunto
