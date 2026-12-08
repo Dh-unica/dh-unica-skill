@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.3.0] - 2026-12-08
+
+### Aggiunto
+- Skill `controllo-testi` (sola lettura): controlla i testi visibili di file HTML, JS e Markdown con le
+  regole di una configurazione JSON del progetto (parole e formule da segnalare con gravità e fonte, gergo
+  da tenere fuori dallo schermo, glossario dei termini da spiegare, regole per vicinanza, cartelle ed
+  esclusioni, eccezioni con `tranne`). Uscita file, riga, regola, messaggio; `--json`; codice d'uscita 1 se c'è un errore. Nessuna
+  parola di progetto nel codice.
+
 ## [1.2.0] - 2026-12-07
 
 ### Aggiunto

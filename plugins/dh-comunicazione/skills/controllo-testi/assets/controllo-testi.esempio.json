@@ -1,0 +1,53 @@
+{
+  "insiemi": [
+    {
+      "nome": "sito",
+      "file": ["site/**/*.html", "site/**/*.js"],
+      "escludi": ["site/vendor/**"],
+      "gruppi": ["lessico", "gergo", "glossario"]
+    },
+    {
+      "nome": "documenti",
+      "file": ["docs/*.md"],
+      "escludi": ["docs/revisioni/**"],
+      "gruppi": ["lessico"]
+    }
+  ],
+  "regole": [
+    {
+      "id": "lessico-digitale",
+      "gruppo": "lessico",
+      "modello": "\\bdigital[ei]\\b",
+      "flags": "i",
+      "messaggio": "«digitale» generico: scrivere «dematerializzazione» per il passaggio dalla carta al file",
+      "gravita": "avviso",
+      "tranne": "umanistica digitale",
+      "distanza": 20,
+      "fonte": "regole di contenuto del progetto, L3"
+    },
+    {
+      "id": "gergo-issue",
+      "gruppo": "gergo",
+      "modello": "(?<![\\w&])#\\d+\\b",
+      "citazioni": true,
+      "tipi": ["html", "js"],
+      "messaggio": "numero di issue nel testo visibile: sta nei commenti, non sullo schermo",
+      "gravita": "errore"
+    },
+    {
+      "id": "misure-senza-circa",
+      "gruppo": "lessico",
+      "modello": "\\d+,\\d+\\s*m\\b",
+      "senza": "\\bcirca\\b",
+      "distanza": 30,
+      "messaggio": "misura con decimali senza «circa»: la ricostruzione non è un rilievo"
+    }
+  ],
+  "glossario": [
+    {
+      "termine": "\\bglTF\\b",
+      "spiegazione": "formato (?:di file )?3D",
+      "messaggio": "«glTF» va spiegato al pubblico (per esempio «formato 3D per il web»)"
+    }
+  ]
+}
