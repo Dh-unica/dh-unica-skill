@@ -4,6 +4,20 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.2.0] - 2026-12-08
+
+### Aggiunto
+- Skill `controllo-anteprima` (sola lettura): apre nel browser (`playwright-cli`) le pagine di un sito statico
+  elencate da una configurazione JSON del progetto e controlla errori nella console e risposte 4xx/5xx
+  (favicon compresa), scorrimento orizzontale a 390 px, collegamenti relativi che non si aprono in una scheda
+  nuova, testi sotto una soglia e contrasti (axe-core 4.14.1, MPL-2.0, in `assets/axe/`), pagina senza WebGL,
+  rapporto d'aspetto del video (`ffprobe`) contro il CSS e misure con i decimali senza «circa» sul testo come
+  lo vede il browser.
+- `--schermate`: desktop e mobile di ogni pagina, con gli stati dichiarati e la versione con il movimento
+  ridotto.
+- `--confronta PRIMA DOPO`: testo e collegamenti di due anteprime, ignorando i richiami interni alle note.
+- Nessuna parola di progetto nel codice: pagine, soglie, regole e gravità stanno nella configurazione.
+
 ## [1.1.0] - 2026-10-13
 
 ### Aggiunto
