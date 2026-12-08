@@ -1,0 +1,13 @@
+{
+  "name": "dh-progetti",
+  "version": "0.1.0",
+  "description": "Progetti di ricerca del DH con Claude Code: attività raccontate nelle issue di GitHub, piano allineato alle issue, controlli prima della pull request.",
+  "author": {
+    "name": "Alessandro Capra",
+    "url": "https://dh.unica.it"
+  },
+  "homepage": "https://github.com/Dh-unica/dh-unica-skill/tree/main/plugins/dh-progetti",
+  "repository": "https://github.com/Dh-unica/dh-unica-skill",
+  "license": "MIT",
+  "keywords": ["dh-unica"]
+}

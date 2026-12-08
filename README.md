@@ -74,6 +74,8 @@ spettano a te, esegue, verifica e ti riporta l'esito.
 | `dh-siti` | `/dh-siti:ricognizione-minisito` | Analizza un minisito di progetto e prepara il piano di migrazione | sola lettura |
 | `dh-siti` | `/dh-siti:migrazione-minisito` | Migra un minisito di progetto nel portale `{ambito}.dh.unica.it` | produzione |
 | `dh-strumenti` | `/dh-strumenti:crea-skill` | Crea una nuova skill secondo lo standard DH | bozze |
+| `dh-progetti` | `/dh-progetti:documentazione-attivita` | Racconta le attività nelle issue di GitHub con commenti firmati e screenshot, tiene PLAN | produzione |
+| `dh-progetti` | `/dh-progetti:controllo-prima-della-pr` | Lancia i controlli del progetto prima di aprire una pull request | sola lettura |
 <!-- fine-catalogo -->
 
 **Livello** dice cosa può modificare una skill:

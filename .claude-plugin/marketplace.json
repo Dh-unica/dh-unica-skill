@@ -28,6 +28,15 @@
       ]
     },
     {
+      "name": "dh-progetti",
+      "source": "./plugins/dh-progetti",
+      "description": "Progetti di ricerca del DH con Claude Code: attività raccontate nelle issue di GitHub, piano allineato alle issue, controlli prima della pull request.",
+      "category": "progetti",
+      "tags": [
+        "dh-unica"
+      ]
+    },
+    {
       "name": "dh-siti",
       "source": "./plugins/dh-siti",
       "description": "Siti web del DH: ricognizione e migrazione di minisiti di progetto nei portali {ambito}.dh.unica.it.",
