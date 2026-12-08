@@ -76,6 +76,7 @@ spettano a te, esegue, verifica e ti riporta l'esito.
 | `dh-strumenti` | `/dh-strumenti:crea-skill` | Crea una nuova skill secondo lo standard DH | bozze |
 | `dh-dati` | `/dh-dati:ingresso-fonti` | Porta il materiale di una ricerca passata in fonti riusabili: catalogo con impronte e testi in Markdown da un manifesto | bozze |
 | `dh-dati` | `/dh-dati:trascrizione-video` | Da un capitolo video di una ricerca passata produce trascrizione, sottotitoli e scene riconosciute, pronte per la verifica di una persona | bozze |
+| `dh-dati` | `/dh-dati:abbinamento-immagini` | Propone a quale documento appartiene ogni foto (cartella, nome, ora di scatto, doppioni), con una pagina di conferma da firmare | bozze |
 | `dh-progetti` | `/dh-progetti:documentazione-attivita` | Racconta le attività nelle issue di GitHub con commenti firmati e screenshot, tiene PLAN.md allineato alle issue e controlla che il lavoro sia documentato | produzione |
 | `dh-progetti` | `/dh-progetti:controllo-prima-della-pr` | Lancia i controlli del progetto prima di aprire una pull request | sola lettura |
 | `dh-comunicazione` | `/dh-comunicazione:controllo-testi` | Controlla i testi visibili di file HTML, JS e Markdown con le regole di una configurazione JSON del progetto | sola lettura |

@@ -1,0 +1,28 @@
+// Modello di configurazione per /dh-dati:abbinamento-immagini. Copialo nel repository del progetto,
+// togli i commenti che non servono. Formato e regole: references/regole.md.
+{
+  // "radice": ".",                    // di default: la cartella di questo file
+  // "media": "/percorso/dei/media",   // da qui partono i percorsi delle foto (di default la radice)
+  "uscita": "lavoro-abbinamento",      // proposte.csv, misura.md, conferma.html, miniature/, indice/
+  "titolo": "Foto dei documenti del fondo",
+  "foto": ["archivio/foto-documenti"],
+  "estensioni": [".jpg", ".jpeg", ".png", ".tif", ".tiff"],
+  "escludi": [],                       // modelli di percorso relativo, per esempio "*/scarti/*"
+  // cartelle i cui figli sono fascicoli: il nome del figlio è il titolo del documento
+  "cartelle_documento": ["archivio/foto-documenti/fascicoli"],
+  // documenti già noti; «parole» è una lista di gruppi: basta che compaiano tutte le parole di un gruppo
+  "documenti": [
+    {
+      "id": "1851-descrizione",
+      "titolo": "Descrizione dello stato dell'edificio",
+      "segnatura": "Archivio, serie, volume",
+      "parole": [["descrizione", "1851"]]
+    }
+  ],
+  "soglie": {
+    "pausa_s": 90,        // oltre questi secondi tra due scatti comincia un altro gruppo
+    "doppione": 0.95,     // somiglianza minima (0-1) per dire che due foto sono la stessa
+    "minimo_byte": 20000, // sotto questa dimensione il file non è una foto di documento
+    "punteggio_minimo": 0 // le proposte sotto questo punteggio non si scrivono
+  }
+}
