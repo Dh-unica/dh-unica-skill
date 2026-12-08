@@ -66,8 +66,9 @@ progetto, non pubblica nulla.
      --selezione <selezione.txt> --csv <progetto>/raw/catalogo.csv
    ```
    Ripetibile: a parità di file dà lo stesso CSV. I file con la stessa impronta si catalogano una volta
-   sola e l'altra copia resta nelle note (`--tieni-doppioni` li tiene tutti). Rilancia con `--controlla`
-   per sapere se qualche file d'origine è cambiato o sparito.
+   sola e l'altra copia resta nelle note (`--tieni-doppioni` li tiene tutti). Per sapere se qualche file
+   d'origine è cambiato o sparito: `python3 -I ${CLAUDE_SKILL_DIR}/scripts/catalogo.py --controlla --origine <cartella>
+   --csv <progetto>/raw/catalogo.csv` (non serve `--selezione`: i percorsi si leggono dal CSV).
 4. **Manifesto dei testi.** Parti da `${CLAUDE_SKILL_DIR}/assets/manifesto-testi.csv` e dalla
    configurazione `${CLAUDE_SKILL_DIR}/assets/ingresso-fonti.json` (copiala nella radice del progetto e
    adattala). Una riga per testo: `id`, `file`, `titolo`, `data`, `segnatura`, `lingua`, `forma`

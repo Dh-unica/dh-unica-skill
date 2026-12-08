@@ -1,6 +1,6 @@
 {
   "name": "dh-progetti",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Progetti di ricerca del DH con Claude Code: attività raccontate nelle issue di GitHub, piano allineato alle issue, controlli prima della pull request.",
   "author": {
     "name": "Alessandro Capra",

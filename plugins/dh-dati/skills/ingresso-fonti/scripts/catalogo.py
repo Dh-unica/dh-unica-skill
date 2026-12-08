@@ -8,7 +8,7 @@ i file cambiati o spariti rispetto al CSV.
 
 Uso:
   python3 -I catalogo.py --selezione selezione.txt --origine /cartella/dei/file --csv catalogo.csv
-  python3 -I catalogo.py --selezione selezione.txt --origine … --csv catalogo.csv --controlla
+  python3 -I catalogo.py --origine … --csv catalogo.csv --controlla      # --selezione non serve
 
 Solo libreria standard, più `ffprobe` (pacchetto ffmpeg) per la durata e il codec dei media.
 """
@@ -207,15 +207,17 @@ def main(argv=None):
     ap = argparse.ArgumentParser(
         description="Catalogo CSV dei file di una ricerca (impronte, date, durate, codec).")
     ap.add_argument("--origine", default=".", help="cartella con i file da catalogare (default: cartella corrente)")
-    ap.add_argument("--selezione", required=True, help="elenco dei file e dei glob da catalogare")
+    ap.add_argument("--selezione", help="elenco dei file e dei glob da catalogare (obbligatorio tranne con --controlla)")
     ap.add_argument("--csv", default="catalogo.csv", help="CSV di uscita (default: catalogo.csv)")
     ap.add_argument("--tipi", default="", help="tipi in più oltre a quelli di base, separati da virgola")
     ap.add_argument("--ricalcola", action="store_true", help="ricalcola tutte le impronte")
     ap.add_argument("--tieni-doppioni", action="store_true",
                     help="cataloga anche le copie con lo stesso sha256 (di norma si tiene solo la prima)")
     ap.add_argument("--controlla", action="store_true",
-                    help="non scrive: rifà le impronte dei file del CSV e segnala i cambiati o mancanti")
+                    help="non scrive: rifà le impronte dei file del CSV (non serve --selezione) e segnala i cambiati o mancanti")
     args = ap.parse_args(argv)
+    if not args.controlla and not args.selezione:
+        ap.error("--selezione è obbligatorio, tranne con --controlla")
 
     origine = Path(args.origine).resolve()
     if not origine.is_dir():

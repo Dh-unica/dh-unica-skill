@@ -1,8 +1,10 @@
 """Test di controllo.py: parti pure e, per i controlli incorporati, un repository git temporaneo."""
 
+import os
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -105,6 +107,11 @@ class TestRapporto(unittest.TestCase):
         self.assertNotIn("riga 10\n", testo)
         self.assertIn("FALLITO", testo)
 
+    def test_avviso_mostrato_anche_se_ok(self):
+        ok = c.Esito("branch", True, 0, 0.1, "", "L'ultimo fetch risale a 3 giorni fa")
+        self.assertIn("avviso", c.rapporto([ok], [], 0.1))
+        self.assertIn("3 giorni fa", c.rapporto([ok], [], 0.1))
+
     def test_riepilogo(self):
         ok = c.Esito("a", True, 0, 1.2, "")
         testo = c.rapporto([ok], [{"nome": "b"}], 1.2)
@@ -167,6 +174,43 @@ class TestGit(unittest.TestCase):
     def test_base_inesistente(self):
         r = c.controllo_branch(self.radice, "origin/non-esiste")
         self.assertFalse(r.ok)
+
+    def test_eta_fetch_recente_senza_avviso(self):
+        self.assertLess(c.eta_ultimo_fetch(self.radice), 60)
+        self.assertEqual(c.controllo_branch(self.radice, "origin/main").avviso, "")
+
+    def test_avviso_se_il_fetch_e_vecchio(self):
+        vecchio = time.time() - 3 * 86400
+        fetch_head = self.radice / ".git" / "FETCH_HEAD"
+        os.utime(fetch_head, (vecchio, vecchio))
+        r = c.controllo_branch(self.radice, "origin/main")
+        self.assertTrue(r.ok)
+        self.assertIn("3 giorni", r.avviso)
+
+    def test_avviso_se_il_fetch_non_e_mai_stato_fatto(self):
+        (self.radice / ".git" / "FETCH_HEAD").unlink()
+        self.assertIsNone(c.eta_ultimo_fetch(self.radice))
+        self.assertIn("nessun `git fetch`", c.controllo_branch(self.radice, "origin/main").avviso)
+
+    def test_fetch_aggiorna_la_base(self):
+        altro = Path(self.dir.name) / "altro"
+        subprocess.run(["git", "clone", "-q", str(Path(self.dir.name) / "origine.git"), str(altro)], check=True)
+        (altro / "z.txt").write_text("z")
+        git(altro, "add", ".")
+        git(altro, "commit", "-q", "-m", "remoto")
+        git(altro, "push", "-q", "origin", "main")
+        git(self.radice, "reset", "-q", "--hard", "HEAD")
+        git(self.radice, "switch", "-q", "-c", "lavoro")
+        self.assertTrue(c.controllo_branch(self.radice, "origin/main").ok)       # base vecchia: non lo vede
+        r = c.controllo_branch(self.radice, "origin/main", fetch=True)
+        self.assertFalse(r.ok)
+        self.assertIn("1 commit", r.uscita)
+
+    def test_fetch_senza_rete_non_blocca(self):
+        git(self.radice, "remote", "set-url", "origin", str(Path(self.dir.name) / "non-esiste.git"))
+        r = c.controllo_branch(self.radice, "origin/main", fetch=True)
+        self.assertTrue(r.ok)
+        self.assertIn("fetch non riuscito", r.avviso)
 
     def test_file_cambiati_rispetto_alla_base(self):
         git(self.radice, "switch", "-q", "-c", "lavoro")

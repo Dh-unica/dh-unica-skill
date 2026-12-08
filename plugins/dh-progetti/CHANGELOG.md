@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.0.1] - 2026-12-08
+
+### Corretto
+- `documentazione`: il tempo dichiarato sotto un titolo Markdown («## Tempo e uso dell'AI» seguito dal
+  testo, o «## Tempo: 45 min») conta come dichiarato (issue #13).
+- `controllo-prima-della-pr`: il controllo `branch` avvisa, senza fallire, se l'ultimo `git fetch` risale a
+  più di un giorno fa o non c'è mai stato; nuova opzione `--fetch` per aggiornare prima la base (30 s al
+  massimo, senza rete prosegue con un avviso). Il controllo resta senza rete di default (issue #13).
+
 ## [1.0.0] - 2026-12-08
 
 ### Aggiunto

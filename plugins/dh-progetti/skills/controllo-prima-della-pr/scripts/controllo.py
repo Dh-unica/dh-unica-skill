@@ -7,11 +7,14 @@ dalla radice del repository) e, facoltativi, `percorsi` (modelli dei file che il
 rispetto alla base, modifiche non committate e, se la configurazione ha un file del piano, il piano
 allineato alle issue.
 
-  controllo.py [--rapido] [--solo NOME ...] [--elenco] [--righe N]
+  controllo.py [--rapido] [--fetch] [--solo NOME ...] [--elenco] [--righe N]
 
   --rapido   solo i controlli i cui percorsi toccano i file cambiati rispetto alla base (commit, modifiche
              e file nuovi); i controlli senza percorsi girano sempre. Il piano gira solo se il suo file è
              cambiato, perché interroga GitHub.
+  --fetch    prima del controllo `branch` lancia `git fetch` (30 s al massimo; senza rete il controllo
+             prosegue con un avviso). Senza `--fetch` il controllo non usa la rete e avvisa se l'ultimo
+             fetch risale a più di un giorno fa.
   --solo     solo i controlli con quel nome (anche quelli incorporati: branch, modifiche, piano).
   --elenco   mostra i controlli e non ne lancia nessuno.
   --righe    righe finali dell'uscita mostrate per ogni controllo fallito (default 15).
@@ -31,10 +34,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import config_progetto as configurazione  # noqa: E402
 
-Esito = namedtuple("Esito", "nome ok codice secondi uscita")
+Esito = namedtuple("Esito", "nome ok codice secondi uscita avviso", defaults=("",))
 
 INCORPORATI = ("branch", "modifiche", "piano")
 TIMEOUT_PREDEFINITO = 600
+SOGLIA_FETCH = 24 * 3600   # oltre un giorno dall'ultimo fetch il controllo `branch` avvisa
+TIMEOUT_FETCH = 30
 SCRIPT_ATTIVITA = (Path(__file__).resolve().parents[2] / "documentazione-attivita" / "scripts" / "attivita.py")
 
 
@@ -102,6 +107,9 @@ def rapporto(esiti, saltati, secondi, righe_uscita=15):
         if not esito.ok:
             coda = esito.uscita.strip().splitlines()[-righe_uscita:]
             righe += ["", f"--- {esito.nome} (codice {esito.codice}) ---", *coda]
+    for esito in esiti:
+        if esito.avviso:
+            righe += ["", f"avviso ({esito.nome}): {esito.avviso}"]
     falliti = sum(1 for e in esiti if not e.ok)
     righe += ["", f"{len(esiti) - falliti} ok, {falliti} falliti, {len(saltati)} saltati in {secondi:.1f} s"]
     return "\n".join(righe)
@@ -137,18 +145,61 @@ def controllo_modifiche(radice):
     return Esito("modifiche", ok, r.returncode if r.returncode else int(not ok), time.monotonic() - inizio, uscita)
 
 
-def controllo_branch(radice, base):
-    """Il branch contiene tutti i commit della base (non è indietro)."""
+def eta_ultimo_fetch(radice):
+    """Secondi dall'ultimo `git fetch` (data di FETCH_HEAD, del worktree o del repository comune); None se mai."""
+    date = []
+    for opzione in ("--git-path", "--git-common-dir"):
+        argomenti = ["rev-parse", opzione, "FETCH_HEAD"] if opzione == "--git-path" else ["rev-parse", opzione]
+        r = _git(radice, *argomenti)
+        if r.returncode:
+            continue
+        percorso = Path(r.stdout.strip())
+        percorso = percorso if percorso.is_absolute() else Path(radice) / percorso
+        percorso = percorso if opzione == "--git-path" else percorso / "FETCH_HEAD"
+        if percorso.exists():
+            date.append(percorso.stat().st_mtime)
+    return max(0.0, time.time() - max(date)) if date else None
+
+
+def _avviso_fetch(radice):
+    """Avviso se l'ultimo fetch è più vecchio di SOGLIA_FETCH (o non c'è mai stato); stringa vuota se recente."""
+    eta = eta_ultimo_fetch(radice)
+    if eta is None:
+        return "non risulta nessun `git fetch` in questo repository: il confronto usa dati che possono essere vecchi (`--fetch` li aggiorna)"
+    if eta <= SOGLIA_FETCH:
+        return ""
+    giorni, ore = int(eta // 86400), int(eta // 3600)
+    quanto = f"{giorni} giorni" if giorni >= 2 else f"{ore} ore"
+    return f"l'ultimo `git fetch` risale a {quanto} fa: la base può essere vecchia (`--fetch` la aggiorna)"
+
+
+def controllo_branch(radice, base, fetch=False):
+    """Il branch contiene tutti i commit della base (non è indietro).
+
+    Con `fetch` aggiorna prima i riferimenti remoti (se la rete manca, il controllo prosegue con un avviso).
+    Senza, segnala con un avviso (che non fa fallire) se l'ultimo fetch è vecchio."""
     inizio = time.monotonic()
+    avviso = ""
+    if fetch:
+        f = subprocess.run(["git", "fetch", "-q"], cwd=radice, capture_output=True, text=True,
+                           timeout=TIMEOUT_FETCH) if _ha_remoto(radice) else None
+        if f is None or f.returncode:
+            avviso = "fetch non riuscito (rete assente o nessun remoto): confronto con l'ultima base nota"
+    else:
+        avviso = _avviso_fetch(radice)
     r = _git(radice, "rev-list", "--count", f"HEAD..{base}")
     if r.returncode != 0:
         return Esito("branch", False, r.returncode, time.monotonic() - inizio,
                      f"Base {base} non trovata: lancia `git fetch` o correggi «base» nella configurazione.\n"
-                     + r.stderr)
+                     + r.stderr, avviso)
     indietro = int(r.stdout.strip())
     uscita = "" if indietro == 0 else (f"Il branch è indietro di {indietro} commit rispetto a {base}: "
                                        f"aggiornalo con `git merge {base}` o `git rebase {base}`.")
-    return Esito("branch", indietro == 0, int(indietro > 0), time.monotonic() - inizio, uscita)
+    return Esito("branch", indietro == 0, int(indietro > 0), time.monotonic() - inizio, uscita, avviso)
+
+
+def _ha_remoto(radice):
+    return bool(_git(radice, "remote").stdout.strip())
 
 
 def controllo_piano(radice, cfg):
@@ -184,6 +235,7 @@ def _radice():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--rapido", action="store_true")
+    parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--solo", action="append", default=[], metavar="NOME")
     parser.add_argument("--elenco", action="store_true")
     parser.add_argument("--righe", type=int, default=15)
@@ -214,7 +266,7 @@ def main(argv=None):
     esiti = []
     for controllo in eseguire:
         if controllo.get("incorporato"):
-            esito = {"branch": lambda: controllo_branch(radice, cfg["base"]),
+            esito = {"branch": lambda: controllo_branch(radice, cfg["base"], args.fetch),
                      "modifiche": lambda: controllo_modifiche(radice),
                      "piano": lambda: controllo_piano(radice, cfg)}[controllo["nome"]]()
         else:

@@ -94,6 +94,23 @@ def test_catalogo_idempotente_e_controlla(tmp_path):
     assert righe[0]["tipo"] == "documento"
 
 
+def test_controlla_senza_selezione(tmp_path):
+    ori = tmp_path / "ori"
+    ori.mkdir()
+    (ori / "a.txt").write_text("uno")
+    sel = scrivi(tmp_path / "s.txt", "@tipo documento\na.txt\n")
+    out = tmp_path / "c.csv"
+    assert catalogo.main(["--origine", str(ori), "--selezione", str(sel), "--csv", str(out)]) == 0
+    assert catalogo.main(["--origine", str(ori), "--csv", str(out), "--controlla"]) == 0
+    (ori / "a.txt").write_text("due")
+    assert catalogo.main(["--origine", str(ori), "--csv", str(out), "--controlla"]) == 1
+
+
+def test_senza_controlla_la_selezione_resta_obbligatoria(tmp_path):
+    with pytest.raises(SystemExit):
+        catalogo.main(["--origine", str(tmp_path), "--csv", str(tmp_path / "c.csv")])
+
+
 # --- converti_testi: manifesto -----------------------------------------------------------------
 
 INTESTAZIONE_CSV = "id,file,titolo,data,segnatura,lingua,forma,istituto,capitolo,note\n"

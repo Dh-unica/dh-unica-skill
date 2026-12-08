@@ -16,6 +16,9 @@ MAX_FILE_ELENCATI = 30
 
 RE_FIRMA = re.compile(r"^\*\*([^*\n]+)\*\*\s*·\s*([a-zàèéìòù]+)\s*(?:·\s*(.+?))?\s*$", re.IGNORECASE)
 RE_TEMPO = re.compile(r"\*\*Tempo[^*\n]*\*\*:?[ \t]*([^\n]+)", re.IGNORECASE)
+# Titolo Markdown che comincia con «Tempo» (parola intera): resto del titolo e testo fino al titolo successivo.
+RE_TEMPO_TITOLO = re.compile(r"^#{1,6}[ \t]+Tempo\b([^\n]*)\n?((?:(?!#{1,6}[ \t])[^\n]*(?:\n|\Z))*)",
+                             re.IGNORECASE | re.MULTILINE)
 RE_IMMAGINE = re.compile(r"!\[[^\]\n]*\]\([^)\n]+\)")
 RE_TABELLA = re.compile(r"^\|.+\|\s*\n\|[\s:|-]+\|\s*$", re.MULTILINE)
 RE_FATTO_QUANDO = re.compile(r"\*\*Fatto quando\.?\*\*:?\s*(.+?)(?:\n\s*\n|\n\*\*|\Z)", re.DOTALL | re.IGNORECASE)
@@ -37,8 +40,16 @@ def leggi_firma(corpo):
 
 
 def tempo_dichiarato(corpo):
-    """Il testo del tempo dichiarato («**Tempo:** circa 2 ore»), o None se manca o è un segnaposto."""
-    for valore in (v.strip() for v in RE_TEMPO.findall(corpo)):
+    """Il tempo dichiarato, o None se manca o è un segnaposto.
+
+    Forme riconosciute: «**Tempo:** circa 2 ore» e un titolo Markdown «## Tempo…» seguito dal testo (la prima
+    riga sotto il titolo) o con il valore nel titolo stesso («## Tempo: 45 min»)."""
+    candidati = [v.strip() for v in RE_TEMPO.findall(corpo)]
+    for resto, testo in RE_TEMPO_TITOLO.findall(corpo):
+        dopo_i_due_punti = resto.split(":", 1)[1] if ":" in resto else ""
+        righe = [r.strip() for r in testo.splitlines() if r.strip()]
+        candidati.append(dopo_i_due_punti.strip() or (righe[0] if righe else ""))
+    for valore in candidati:
         if re.search(r"todo|da completare|\[|…|\.\.\.", valore, re.IGNORECASE):
             continue
         if re.search(r"\d|nessun|zero|trascurabil", valore, re.IGNORECASE):
