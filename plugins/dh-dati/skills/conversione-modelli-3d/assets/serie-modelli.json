@@ -1,0 +1,58 @@
+{
+  "_nota": "Manifesto della serie: copialo nella radice del progetto e adattalo. Percorsi relativi alla radice del progetto (`--radice`) e, per sorgenti, alberi, riferimenti e uscite, a `--radice-lavoro` (di norma la stessa). `{skill}` è la cartella della skill. `esporta_env`: variabili d'ambiente per lo script `esporta` di un modello (es. SKP_ISTANZE=0, esportazione senza istanze condivise).",
+  "cartella_lavoro": "lavoro/serie",
+  "blender": "blender",
+  "script": {
+    "con-stanze": "tools/3d/pipeline_fase.py",
+    "senza-stanze": "{skill}/scripts/converti_modello.py"
+  },
+  "esporta": "tools/3d/esporta_skp.sh",
+  "terzi": {
+    "_nota": "Elenco compilato da una persona. Le licenze si scrivono solo se verificate alla fonte.",
+    "criteri": {
+      "nomi": [
+        "splitLog",
+        "Barrel"
+      ],
+      "scrittura_non_latina": true,
+      "descrizione_presente": true
+    },
+    "licenze": {
+      "Barrel": {
+        "licenza": "esempio: da verificare",
+        "fonte": "dove l'hai verificata"
+      }
+    }
+  },
+  "modelli": [
+    {
+      "id": "fase-4",
+      "tipo": "fase",
+      "modalita": "con-stanze",
+      "config": "tools/3d/fasi/fase-4.json",
+      "sorgente": "lavoro/out/fase4.dae",
+      "albero": "lavoro/out/fase4_albero.json",
+      "skp": "modelli/CASTELLO FASE 4.skp",
+      "argomenti": [
+        "--wiki",
+        "wiki"
+      ],
+      "riferimento": {
+        "glb": "site/media/3d/fase-4.glb",
+        "inventario": "raw/modello/fase-4.csv"
+      }
+    },
+    {
+      "id": "villaggio-1",
+      "tipo": "villaggio",
+      "modalita": "senza-stanze",
+      "config": "tools/3d/fasi/villaggio-1.json",
+      "sorgente": "lavoro/out/villaggio1.dae",
+      "albero": "lavoro/out/villaggio1_albero.json",
+      "skp": "modelli/VILLAGGIO 1.skp",
+      "esporta_env": {
+        "SKP_ISTANZE": "0"
+      }
+    }
+  ]
+}

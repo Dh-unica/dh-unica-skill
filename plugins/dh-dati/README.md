@@ -10,6 +10,7 @@
 | `ingresso-fonti` | `/dh-dati:ingresso-fonti` | bozze |
 | `trascrizione-video` | `/dh-dati:trascrizione-video` | bozze |
 | `abbinamento-immagini` | `/dh-dati:abbinamento-immagini` | bozze |
+| `conversione-modelli-3d` | `/dh-dati:conversione-modelli-3d` | bozze |
 
 ## Cosa fa
 
@@ -35,6 +36,11 @@ appartiene ognuna, usando la cartella, il nome del file, l'ora di scatto e l'ind
 immagini (somiglianze e doppioni), mai il testo letto dalla foto. Scrive un CSV con punteggio e motivo, una
 pagina statica con la foto accanto alla proposta da far firmare a una persona e l'unione delle firme, che si
 ferma con un errore se una conferma non è valida. Sono proposte: nulla è verificato senza una firma.
+**`conversione-modelli-3d`** porta i modelli 3D di una ricerca (di norma `.skp` di SketchUp, esportati in COLLADA) a
+GLB leggeri per il web, uno dopo l'altro: per ogni modello il GLB, un inventario CSV, due render a tratto di
+controllo e un rapporto con tempi e triangoli prima e dopo. Alla fine scrive un rapporto unico dei componenti di
+terzi (3D Warehouse) trovati in tutti i modelli e confronta il GLB con l'inventario o con un GLB già consegnato.
+Le licenze non le decide: le riporta.
 
 ## Quando usarla
 
@@ -58,6 +64,10 @@ video, correzione del testo: il confronto elenca le differenze e non le risolve.
 fascicoli alle segnature», «trova i doppioni», «fammi la pagina per far confermare gli abbinamenti», «quanto
 funziona l'abbinamento?». **No:** leggere o trascrivere il testo delle foto, ingrandire o ritoccare le riprese,
 abbinare i fotogrammi di un video (c'è `trascrizione-video`).
+**`conversione-modelli-3d`, sì:** «converti tutte le fasi del castello in GLB», «fammi il GLB del villaggio senza
+stanze», «quali componenti del 3D Warehouse ci sono nei modelli?», «il GLB del sito coincide con l'inventario?»,
+«rifai la fase 4 e dimmi se è uguale a quella consegnata». **No:** disegnare o correggere geometrie, decidere le
+licenze, modelli che Blender 4.5 non importa.
 
 ## Installazione
 
@@ -83,6 +93,13 @@ Per `trascrizione-video`:
   large-v3), `numpy`, `Pillow`, `imagehash` e OpenCV;
 - una GPU NVIDIA per Whisper (senza, va sulla CPU, molto più lenta; con 8 GB di memoria basta);
 - una configurazione JSON del progetto (modello in `skills/trascrizione-video/assets/`).
+
+Per `conversione-modelli-3d`:
+- **Blender 4.5 LTS** (`blender` nel PATH): la serie 5 non importa più COLLADA, non aggiornarlo;
+- per partire da file `.skp`: un'esportazione in COLLADA e in albero JSON (nel progetto di origine, un container
+  Docker con Wine e SketchUp Make 2017); la skill parte dai `.dae` e dagli alberi;
+- una configurazione per modello e un manifesto della serie (modelli in `skills/conversione-modelli-3d/assets/`);
+- nessuna GPU: un Blender alla volta, da 1 a 6 GB di memoria secondo il modello.
 
 ## Come si avvia
 
@@ -118,6 +135,18 @@ Per `abbinamento-immagini`:
 oppure `/dh-dati:abbinamento-immagini`. Da terminale: `abbina_immagini.py proponi|misura|pagina|unisci --config
 abbinamento.json` (con `uv run`, che porta le dipendenze). I valori del progetto (cartelle, fascicoli,
 registro dei documenti, soglie) stanno nella configurazione, mai negli script.
+Per `conversione-modelli-3d`:
+
+> Converti in GLB le tre fasi e i villaggi in `modelli/`, senza stanze, e dimmi quali componenti vengono dal 3D Warehouse
+
+oppure `/dh-dati:conversione-modelli-3d`. Da terminale (dalla radice del progetto):
+
+```
+python3 -I <plugin>/skills/conversione-modelli-3d/scripts/serie_modelli.py --manifesto serie.json --elenco
+python3 -I <plugin>/skills/conversione-modelli-3d/scripts/serie_modelli.py --manifesto serie.json --tutte
+python3 -I <plugin>/skills/conversione-modelli-3d/scripts/serie_modelli.py --manifesto serie.json --solo villaggio-1
+python3 -I <plugin>/skills/conversione-modelli-3d/scripts/confronto_glb.py --glb nuovo.glb --con consegnato.glb
+```
 
 ## Domande che ti farà
 
@@ -144,6 +173,10 @@ Per `trascrizione-video`:
 
 Per `abbinamento-immagini`: la configurazione (se manca), quali cartelle delle foto e quali sono fascicoli, il
 registro dei documenti con le segnature, quali sono i casi noti per la misura, dove scrivere le uscite.
+**`conversione-modelli-3d`:** dove sono i modelli e dove sta il progetto; quali modelli e in quale modalità (con o
+senza stanze); quale versione di un file se ce n'è più d'una; budget di peso per il mobile e area dell'edificio;
+prefissi dei componenti di terzi da togliere e licenze già verificate da una persona; se esiste un GLB
+consegnato da usare come riferimento.
 
 ## Cosa modifica
 
@@ -169,6 +202,10 @@ persona non firma.
 Per `abbinamento-immagini` (**Livello:** bozze): scrive solo nella cartella di uscita `proposte.csv`,
 `proposte-firmate.csv`, `misura.md`, `conferma.html`, le miniature ridotte e la cache delle impronte. Non tocca
 le foto d'origine, non le ingrandisce e non pubblica nulla.
+`conversione-modelli-3d` (**Livello:** bozze) scrive solo nella cartella di lavoro del manifesto, una
+sottocartella per modello: GLB, `inventario.csv`, render PNG, `rapporto.json`, `blender.log`; più `serie-rapporto.md`
+e `rapporto-terzi.md`. Non tocca i modelli d'origine, il sito e le fonti del progetto: il GLB si copia a mano dopo il
+confronto.
 
 ## Come tornare indietro
 
@@ -179,6 +216,8 @@ Per `trascrizione-video`: basta cancellare la cartella del capitolo (o la cartel
 d'origine non vengono mai modificati. `--forza --passi trascrizione,scene` rifà solo quei passi.
 
 Per `abbinamento-immagini`: basta cancellare la cartella di uscita; le foto d'origine non vengono mai modificate.
+`conversione-modelli-3d`: basta cancellare la cartella di lavoro della serie; i modelli d'origine non vengono mai
+modificati.
 
 ## Sicurezza e dati personali
 
@@ -193,6 +232,10 @@ non si duplicano.
 `trascrizione-video` elabora in locale (Whisper gira sul tuo computer, nessun servizio esterno). Il parlato
 può contenere nomi di persone: la trascrizione è una bozza non verificata e va controllata prima di
 pubblicarla. Nessuna credenziale.
+
+`conversione-modelli-3d` non usa credenziali né servizi esterni: gira in locale. I modelli possono contenere componenti
+con una licenza di terzi: il rapporto li elenca, ma **non decide** se si possono ripubblicare; prima di mettere un GLB
+online lo decide chi ha i diritti.
 
 ## Limiti noti
 
@@ -247,6 +290,18 @@ Niente GPU.
   una foto senza etichette vicine né copie (il testo non si legge). Sul fondo di prova ritrovano le foto di
   un fascicolo dalle foto scattate subito prima e dopo: dove i fascicoli si alternano o l'ora di scatto manca,
   la proposta manca o è debole. La percentuale vale per il tipo di foto su cui è misurata (`misura.md`).
+
+- `conversione-modelli-3d` **semplifica** i modelli (colori piatti, mesh condivise ridotte all'8%, tetto alle facce): un
+  villaggio con 1.441.400 triangoli ne ha 96.640 nel GLB. Il rapporto e i metadati del GLB dicono «semplificata»
+  con i triangoli prima e dopo; le texture non si portano. Gli oggetti sparsi fuori dall'edificio si tolgono solo se la
+  configurazione ha un'area misurata.
+- Il COLLADA di SketchUp non porta il nord: i metadati del GLB lo dichiarano «non indicato nel modello».
+- Un COLLADA esportato **senza istanze condivise** (serve quando Blender compone male i componenti annidati) non ha più i nomi
+  dei nodi: i componenti di terzi non si tolgono per nome e il rapporto lo scrive in un avviso.
+- Il rapporto dei terzi cerca **segnali** (nome, scrittura non latina, descrizione), non prove; non verifica le licenze in
+  rete e non riconosce componenti con nome e descrizione generici.
+- La modalità «con stanze» (volumi e livelli) è la pipeline del progetto: la serie la lancia ma non la fornisce.
+- Una serie parziale (`--solo`) riscrive `serie-rapporto.md` con i soli modelli lanciati.
 
 ## Manutenzione
 
