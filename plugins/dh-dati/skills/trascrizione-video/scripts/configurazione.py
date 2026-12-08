@@ -1,6 +1,7 @@
 """Lettura e validazione della configurazione dei capitoli video (JSON con righe `//` di commento)."""
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 from pathlib import Path
@@ -22,6 +23,7 @@ PREDEFINITI = {
     },
     "immagini": [],
     "video_candidati": [],
+    "escludi": [],        # nomi o schemi (fnmatch) di file mai proposti come candidati, per tutti i capitoli
     "sostituzioni": {},   # coppie «sbagliato»: «giusto» applicate dopo Whisper (nomi propri)
 }
 CAMPI_CAPITOLO = {"id", "video", "titolo", "copione", "glossario", "voce_sola", "immagini",
@@ -36,6 +38,14 @@ class ErroreConfigurazione(ValueError):
 def togli_commenti(testo: str) -> str:
     """Toglie le righe che cominciano con `//`: il resto deve essere JSON valido."""
     return "\n".join(r for r in testo.splitlines() if not re.match(r"\s*//", r))
+
+
+def escluso(file: str, schemi: list[str]) -> bool:
+    """Vero se il nome del file (senza cartelle) è uguale a uno degli `schemi` o corrisponde a uno
+    (fnmatch, maiuscole e minuscole contano: `corredo-*.mp4`). Un nome senza caratteri speciali vale
+    come uguaglianza esatta."""
+    nome = Path(file).name
+    return any(nome == s or fnmatch.fnmatchcase(nome, s) for s in schemi)
 
 
 def _unisci(base: dict, sopra: dict) -> dict:
@@ -86,7 +96,7 @@ def _capitolo(c: dict, globale: dict, radice: Path, media: Path) -> dict:
         "voce_sola": voce,
         "immagini": [_percorso(media, p) for p in c.get("immagini", globale["immagini"])],
         "video_candidati": [_percorso(media, p) for p in c.get("video_candidati", globale["video_candidati"])],
-        "escludi": list(c.get("escludi") or []),
+        "escludi": [*globale["escludi"], *(c.get("escludi") or [])],
         "sostituzioni": {**globale["sostituzioni"], **_sostituzioni(c.get("sostituzioni", {}), f"capitolo {c['id']}")},
     }
 

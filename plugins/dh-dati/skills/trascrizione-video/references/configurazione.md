@@ -30,6 +30,7 @@ I percorsi relativi si risolvono rispetto a queste radici; `~` e percorsi assolu
 | `soglie.passo` | `1.0` | secondi tra i fotogrammi dei video candidati |
 | `sostituzioni` | nessuna | coppie `"sbagliato": "giusto"` applicate dopo Whisper, a parole intere (maiuscole e minuscole contano): per i nomi propri che il glossario non basta a far scrivere bene. Ogni coppia si conta e si dichiara (intestazione del Markdown, `NOTE` del WebVTT, rapporto); il testo resta «generato in automatico, non verificato». Cambiare le coppie rifà il passo di trascrizione. Ogni capitolo può aggiungerne o cambiarne |
 | `mappa_fonti` | nessuna | CSV `file,segnatura,tipo` per riempire segnatura e tipo dei file trovati |
+| `escludi` | nessuno | nomi di file, o schemi con `*`, `?`, `[...]` (fnmatch, maiuscole e minuscole contano), che non si propongono mai come candidati di nessun capitolo: per esempio i montaggi dei capitoli (`[0-9][0-9]-*.mp4`, `corredo-*.mp4`). Si sommano agli `escludi` del capitolo |
 | `immagini`, `video_candidati` | vuote | cartelle dei candidati (ricorsive); ogni capitolo può sostituirle |
 
 ## Capitoli
@@ -45,7 +46,7 @@ I percorsi relativi si risolvono rispetto a queste radici; `~` e percorsi assolu
 | `copione` | no | `{"file": ..., "da": "<espressione regolare>", "a": "<espressione regolare>"}`: il testo parte dalla riga che corrisponde a `da` (esclusa: è il titolo) e arriva alla riga che corrisponde ad `a` (esclusa) o alla fine. I commenti HTML (segnapagina) si ignorano |
 | `voce_sola` | no | `{"voce": "<file audio>", "tratti": "inizio:ritardo,...", "punti": "s,s,s"}`: rifà il video con la sola voce. I tratti si misurano abbinando le parole della voce a quelle del video; `punti` (secondi su cui misurare lo scarto) è facoltativo |
 | `immagini`, `video_candidati` | no | sostituiscono le cartelle comuni |
-| `escludi` | no | nomi di file da non proporre come candidati (il video stesso e i suoi montaggi) |
+| `escludi` | no | nomi di file o schemi (fnmatch) da non proporre come candidati (il video stesso e i suoi montaggi), in più di quelli comuni |
 
 ## Uscite di un capitolo (`<uscita>/<id>/`)
 

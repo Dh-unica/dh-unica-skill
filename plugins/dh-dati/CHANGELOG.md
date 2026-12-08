@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.4.1] - 2026-12-08
+
+### Aggiunto
+- `trascrizione-video`: chiave comune `escludi` nella configurazione (nomi o schemi di file mai proposti come
+  candidati delle scene, per tutti i capitoli), che si somma agli `escludi` del capitolo.
+
+### Modificato
+- `trascrizione-video`: `escludi` accetta schemi `fnmatch` (`corredo-*.mp4`) oltre ai nomi esatti, che si
+  comportano come prima. Serve a non usare come candidati i montaggi degli altri capitoli (Dh-unica/villasor_casa_castello#165).
+
 ## [1.4.0] - 2026-12-08
 
 ### Aggiunto
