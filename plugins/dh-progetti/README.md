@@ -102,7 +102,9 @@ La skill non decide al posto tuo: per ogni scelta variabile propone un'opzione c
 - Lo stato nel progetto si legge e si scrive per un solo progetto GitHub alla volta (quello della
   configurazione).
 - `documentazione` riconosce i commenti per la firma `**ruolo** · avvio|avanzamento|chiusura · modello`;
-  commenti scritti in altra forma non contano.
+  il tipo può nominare più voci («avvio e avanzamento» conta come avvio e come avanzamento) o avere una
+  specificazione tra parentesi («chiusura (parte di X)»); un tipo sconosciuto («revisione») e i commenti
+  scritti in altra forma non contano.
 - Il controllo `branch` non usa la rete: confronta con l'ultimo `origin/main` noto e avvisa (senza fallire) se l'ultimo `git fetch` risale a più di un giorno fa; `--fetch` aggiorna prima la base (senza rete prosegue con un avviso).
 - I controlli girano uno dopo l'altro, non in parallelo.
 - Il formato del piano riconosciuto è quello a schede `## Titolo {#id}` e compiti `- [ ] Titolo (#n) {#id}`.

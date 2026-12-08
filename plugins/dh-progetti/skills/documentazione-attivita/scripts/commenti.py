@@ -14,7 +14,11 @@ TIPI_FIRMATI = TIPI + ("revisione",)
 SEGNAPOSTO = "[da completare]"
 MAX_FILE_ELENCATI = 30
 
-RE_FIRMA = re.compile(r"^\*\*([^*\n]+)\*\*\s*·\s*([a-zàèéìòù]+)\s*(?:·\s*(.+?))?\s*$", re.IGNORECASE)
+# Il campo del tipo ammette più parole e una specificazione tra parentesi: «avvio e avanzamento»,
+# «chiusura (parte di Villasor)».
+RE_FIRMA = re.compile(r"^\*\*([^*\n]+)\*\*\s*·\s*([^·\n]+?)\s*(?:·\s*(.+?))?\s*$", re.IGNORECASE)
+RE_PAROLA = re.compile(r"[a-zàèéìòù]+", re.IGNORECASE)
+RE_PARENTESI = re.compile(r"\([^)]*\)")
 RE_TEMPO = re.compile(r"\*\*Tempo[^*\n]*\*\*:?[ \t]*([^\n]+)", re.IGNORECASE)
 # Titolo Markdown che comincia con «Tempo» (parola intera): resto del titolo e testo fino al titolo successivo.
 RE_TEMPO_TITOLO = re.compile(r"^#{1,6}[ \t]+Tempo\b([^\n]*)\n?((?:(?!#{1,6}[ \t])[^\n]*(?:\n|\Z))*)",
@@ -27,16 +31,35 @@ RE_FATTO_QUANDO = re.compile(r"\*\*Fatto quando\.?\*\*:?\s*(.+?)(?:\n\s*\n|\n\*\
 # --- firma e contenuto dei commenti -------------------------------------------------------------------------
 
 
-def leggi_firma(corpo):
-    """(ruolo, tipo, modello) dalla prima riga non vuota del commento; None se non è firmato."""
+def _firma_riga(corpo):
+    """(ruolo, tipi, modello) dalla prima riga non vuota; tipi = i tipi noti nominati, nell'ordine."""
     for riga in corpo.splitlines():
         if not riga.strip():
             continue
         trovata = RE_FIRMA.match(riga.strip())
-        if not trovata or trovata.group(2).lower() not in TIPI_FIRMATI:
+        if not trovata:
             return None
-        return trovata.group(1).strip(), trovata.group(2).lower(), (trovata.group(3) or "").strip() or None
+        parole = RE_PAROLA.findall(RE_PARENTESI.sub(" ", trovata.group(2)).lower())
+        tipi = tuple(dict.fromkeys(p for p in parole if p in TIPI_FIRMATI))
+        if not tipi:
+            return None
+        return trovata.group(1).strip(), tipi, (trovata.group(3) or "").strip() or None
     return None
+
+
+def leggi_firma(corpo):
+    """(ruolo, tipo, modello) dalla prima riga non vuota del commento; None se non è firmato.
+
+    Con una firma combinata («avvio e avanzamento») `tipo` è il primo nominato: tutti stanno in `tipi_firma`."""
+    firma = _firma_riga(corpo)
+    return (firma[0], firma[1][0], firma[2]) if firma else None
+
+
+def tipi_firma(corpo):
+    """I tipi nominati dalla firma, nell'ordine: «avvio e avanzamento» dà ("avvio", "avanzamento"),
+    «chiusura (parte di X)» dà ("chiusura",). Vuota se il commento non è firmato o il tipo è sconosciuto."""
+    firma = _firma_riga(corpo)
+    return firma[1] if firma else ()
 
 
 def tempo_dichiarato(corpo):
@@ -86,10 +109,10 @@ def valuta_issue(issue, nome_in_corso="In Progress", esenti=()):
         return None
     if set(issue.get("etichette", [])) & set(esenti):
         return None
-    firmati = [(leggi_firma(c), c) for c in issue["commenti"]]
-    firmati = [(f, c) for f, c in firmati if f]
-    avvio = any(f[1] == "avvio" for f, _ in firmati)
-    chiusure = [c for f, c in firmati if f[1] == "chiusura"]
+    firmati = [(tipi_firma(c), c) for c in issue["commenti"]]
+    firmati = [(t, c) for t, c in firmati if t]
+    avvio = any("avvio" in t for t, _ in firmati)
+    chiusure = [c for t, c in firmati if "chiusura" in t]
     esito = {"avvio": avvio, "chiusura": None, "tempo": None, "prova": None}
     if chiusa:
         esito["chiusura"] = bool(chiusure)
