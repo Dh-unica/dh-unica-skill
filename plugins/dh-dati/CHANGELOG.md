@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.3.2] - 2026-12-08
+
+### Corretto
+- `abbinamento-immagini`: `--media` con un percorso relativo (`--media .`) non fa più fallire `proponi` con
+  «is not in the subpath»: il percorso si risolve appena letto (issue #22).
+
 ## [1.3.0] - 2026-12-08
 
 ### Aggiunto

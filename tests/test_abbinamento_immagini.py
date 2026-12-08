@@ -370,6 +370,18 @@ def test_config_legge_file_con_commenti(tmp_path):
     assert c["_uscita"] == (tmp_path / "out").resolve() and c["_media"] == tmp_path.resolve()
 
 
+def test_config_media_relativo_diventa_assoluto(tmp_path, monkeypatch):
+    f = tmp_path / "c.json"
+    f.write_text('{"foto": ["a"]}')
+    (tmp_path / "a").mkdir()
+    foto_ = tmp_path / "a" / "x.jpg"
+    foto_.write_bytes(b"x")
+    monkeypatch.chdir(tmp_path)
+    c = config.leggi(Path("c.json"), Path("."))
+    assert c["_media"].is_absolute() and c["_media"] == tmp_path.resolve()
+    assert (c["_media"] / "a" / "x.jpg").resolve().relative_to(c["_media"]).as_posix() == "a/x.jpg"
+
+
 # ---------------------------------------------------------------- indice delle impronte (modulo condiviso)
 
 def test_indice_immagini_trova_il_doppione(tmp_path):

@@ -70,7 +70,8 @@ def leggi(file: Path, media: Path | None = None) -> dict:
         raise ErroreConfigurazione(f"{file}: JSON non valido ({e})") from e
     cfg = valida(dati)
     radice = _percorso(file.parent, cfg.get("radice", "."))
-    m = media or _percorso(radice, cfg.get("media", "."))
-    cfg["_radice"], cfg["_media"] = radice, Path(m)
+    # sempre assoluto: le cartelle delle foto si risolvono con .resolve() e relative_to(media) vuole la stessa forma
+    m = Path(media).expanduser().resolve() if media else _percorso(radice, cfg.get("media", "."))
+    cfg["_radice"], cfg["_media"] = radice, m
     cfg["_uscita"] = _percorso(radice, cfg["uscita"])
     return cfg
