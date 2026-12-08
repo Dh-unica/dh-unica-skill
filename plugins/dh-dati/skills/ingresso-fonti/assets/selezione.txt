@@ -1,0 +1,9 @@
+# Selezione dei file da catalogare. Un percorso o un glob per riga, relativo alla cartella d'origine.
+#   @tipo <tipo>        tipo dei file elencati sotto (documento, schema, modello, pianta, render,
+#                       video, ripresa, foto, copione, saggio, altro)
+#   percorso | nota     aggiunge il file e, dopo « | », la nota per il catalogo
+#   !percorso           toglie un file preso da un glob più largo
+@tipo documento
+cartella/*.doc | nota facoltativa
+@tipo video
+video/*.mpg
