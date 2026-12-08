@@ -39,7 +39,7 @@
     {
       "name": "dh-siti",
       "source": "./plugins/dh-siti",
-      "description": "Siti web del DH: ricognizione e migrazione di minisiti di progetto nei portali {ambito}.dh.unica.it.",
+      "description": "Siti web del DH: ricognizione e migrazione di minisiti di progetto nei portali {ambito}.dh.unica.it; controllo nel browser delle pagine di un sito statico prima della pubblicazione.",
       "category": "siti-web",
       "tags": [
         "wordpress",

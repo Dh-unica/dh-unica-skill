@@ -4,7 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
-## [1.2.2] - 2026-12-08
+## [1.3.1] - 2026-12-08
 
 ### Aggiunto
 - `trascrizione-video`: `sostituzioni` nella configurazione (comuni e per capitolo): coppie
@@ -20,6 +20,17 @@ non ricevono l'aggiornamento.
 ### Documentato
 - Nel README: lo scarto sul taglio 7/8 del capitolo 04 (un movimento del modellino 3D, non la dissolvenza) e il tempo del passo
   `scene` con e senza indice delle impronte (issue #11).
+## [1.3.0] - 2026-12-08
+
+### Aggiunto
+- Skill `abbinamento-immagini`: propone a quale documento e segnatura appartiene ogni foto (registro dei
+  documenti, cartella-fascicolo, doppioni per impronta, sequenza per ora di scatto), con punteggio e motivo
+  e `verificato=no`; `misura` (leave-one-out sui casi noti), pagina statica di conferma con la foto accanto
+  alla proposta e `unisci`, che si ferma con un errore, senza scrivere, se una conferma ha un esito non
+  ammesso, manca della firma o cita un documento sconosciuto (il difetto di `foglio.py --unisci`,
+  dh-unica-skill#11). Nessuna lettura del testo delle foto, nessun ritocco delle immagini.
+- Modulo condiviso `scripts/indice_immagini.py` (impronte dHash/pHash, ORB, cache): estratto da
+  `trascrizione-video/scripts/riconosci.py`, che lo importa e si comporta come prima.
 
 ## [1.2.1] - 2026-12-08
 

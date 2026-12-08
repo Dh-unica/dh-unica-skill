@@ -9,6 +9,7 @@
 | `pubblicazione-dataset` | `/dh-dati:pubblicazione-dataset` | bozze |
 | `ingresso-fonti` | `/dh-dati:ingresso-fonti` | bozze |
 | `trascrizione-video` | `/dh-dati:trascrizione-video` | bozze |
+| `abbinamento-immagini` | `/dh-dati:abbinamento-immagini` | bozze |
 
 ## Cosa fa
 
@@ -29,6 +30,12 @@ produce con un solo comando la trascrizione e i sottotitoli, il confronto con il
 riprese che compaiono in ogni scena e un foglio di controllo da firmare. Sono bozze: finché una persona
 non firma, nulla è verificato.
 
+**`abbinamento-immagini`**: da centinaia di foto di documenti propone a quale documento e a quale segnatura
+appartiene ognuna, usando la cartella, il nome del file, l'ora di scatto e l'indice delle impronte delle
+immagini (somiglianze e doppioni), mai il testo letto dalla foto. Scrive un CSV con punteggio e motivo, una
+pagina statica con la foto accanto alla proposta da far firmare a una persona e l'unione delle firme, che si
+ferma con un errore se una conferma non è valida. Sono proposte: nulla è verificato senza una firma.
+
 ## Quando usarla
 
 **`pubblicazione-dataset`, sì:** «voglio mettere online le schede delle torri costiere», «facciamo una mappa dei luoghi del
@@ -46,6 +53,11 @@ pubblicazione la fai tu); basi dati con aggiornamenti continui e utenti autentic
 «confronta il parlato con il copione», «quali documenti compaiono in ogni scena?», «lancia tutti i
 capitoli». **No:** call e riunioni (c'è la skill di trascrizione delle call), montaggio e ritaglio dei
 video, correzione del testo: il confronto elenca le differenze e non le risolve.
+
+**`abbinamento-immagini`.** **Sì:** «a quale documento appartengono queste foto?», «abbina le foto dei
+fascicoli alle segnature», «trova i doppioni», «fammi la pagina per far confermare gli abbinamenti», «quanto
+funziona l'abbinamento?». **No:** leggere o trascrivere il testo delle foto, ingrandire o ritoccare le riprese,
+abbinare i fotogrammi di un video (c'è `trascrizione-video`).
 
 ## Installazione
 
@@ -99,6 +111,14 @@ python3 <plugin>/skills/trascrizione-video/scripts/capitolo.py --config capitoli
 python3 <plugin>/skills/trascrizione-video/scripts/capitolo.py --config capitoli.jsonc --tutti
 ```
 
+Per `abbinamento-immagini`:
+
+> Abbina le foto dei documenti ai loro documenti e fammi la pagina per confermarli
+
+oppure `/dh-dati:abbinamento-immagini`. Da terminale: `abbina_immagini.py proponi|misura|pagina|unisci --config
+abbinamento.json` (con `uv run`, che porta le dipendenze). I valori del progetto (cartelle, fascicoli,
+registro dei documenti, soglie) stanno nella configurazione, mai negli script.
+
 ## Domande che ti farà
 
 **`ingresso-fonti`:** dove sono i file e dove sta il progetto; che cosa catalogare (tutto o un pilota);
@@ -122,6 +142,9 @@ Per `trascrizione-video`:
 4. Dove scrivere le uscite e dove stanno i media.
 5. Se fare prima la prova a vuoto (`--elenco`).
 
+Per `abbinamento-immagini`: la configurazione (se manca), quali cartelle delle foto e quali sono fascicoli, il
+registro dei documenti con le segnature, quali sono i casi noti per la misura, dove scrivere le uscite.
+
 ## Cosa modifica
 
 **Livello:** bozze
@@ -143,6 +166,10 @@ fotogrammi e miniature, `foglio-controllo.html`, versione con la sola voce, rapp
 fatto». Non tocca i file d'origine e non pubblica nulla. Le scene restano `verificato=no` finché una
 persona non firma.
 
+Per `abbinamento-immagini` (**Livello:** bozze): scrive solo nella cartella di uscita `proposte.csv`,
+`proposte-firmate.csv`, `misura.md`, `conferma.html`, le miniature ridotte e la cache delle impronte. Non tocca
+le foto d'origine, non le ingrandisce e non pubblica nulla.
+
 ## Come tornare indietro
 
 Non serve: basta cancellare la cartella di lavoro. Per `ingresso-fonti`, i file prodotti sono nel
@@ -150,6 +177,8 @@ repository del progetto: si annullano con `git restore` o `git clean`, e i file 
 
 Per `trascrizione-video`: basta cancellare la cartella del capitolo (o la cartella di uscita): i file
 d'origine non vengono mai modificati. `--forza --passi trascrizione,scene` rifà solo quei passi.
+
+Per `abbinamento-immagini`: basta cancellare la cartella di uscita; le foto d'origine non vengono mai modificate.
 
 ## Sicurezza e dati personali
 
@@ -209,6 +238,15 @@ pubblicarla. Nessuna credenziale.
   (il confronto di ogni scena con tutti i candidati): è il tempo di ogni capitolo successivo. Una prova che
   si interrompe e riprende riusa il lavoro fatto, perciò il tempo di un'esecuzione ripresa non è quello di
   una a freddo. Le misure sono state prese con la macchina carica da altri lavori (carico 25–30 su 22 core).
+
+Per `abbinamento-immagini`: [`uv`](https://docs.astral.sh/uv/), che al primo avvio scarica `numpy`, `Pillow`,
+`imagehash` e OpenCV; una configurazione JSON del progetto (modello in `skills/abbinamento-immagini/assets/`).
+Niente GPU.
+
+- `abbinamento-immagini`: le proposte vengono da cartella, nome, ora di scatto e impronte; non dicono nulla di
+  una foto senza etichette vicine né copie (il testo non si legge). Sul fondo di prova ritrovano le foto di
+  un fascicolo dalle foto scattate subito prima e dopo: dove i fascicoli si alternano o l'ora di scatto manca,
+  la proposta manca o è debole. La percentuale vale per il tipo di foto su cui è misurata (`misura.md`).
 
 ## Manutenzione
 
