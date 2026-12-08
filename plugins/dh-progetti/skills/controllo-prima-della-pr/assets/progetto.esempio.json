@@ -1,0 +1,14 @@
+{
+  "progetto": { "owner": "mia-organizzazione", "numero": 1 },
+  "campi": { "stato": "Status", "fase": "Fase" },
+  "stati": { "todo": "Todo", "in-corso": "In Progress", "fatto": "Done" },
+  "fasi": { "0": "0 Avvio", "1": "1 Raccolta", "2": "2 Lavoro", "3": "3 Verifica" },
+  "immagini": { "cartella": "docs/attivita/{issue}", "larghezza_max": 1600 },
+  "piano": "PLAN.md",
+  "base": "origin/main",
+  "documentazione": { "esenti_etichette": ["facoltativo"] },
+  "controlli": [
+    { "nome": "test", "comando": "python3 -m unittest discover -s tools", "percorsi": ["tools/**"] },
+    { "nome": "lint", "comando": "python3 tools/lint.py", "percorsi": ["docs/**", "tools/lint.py"], "timeout": 300 }
+  ]
+}
