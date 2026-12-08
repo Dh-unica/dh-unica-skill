@@ -4,6 +4,15 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.2.0] - 2026-12-08
+
+### Aggiunto
+- Skill `trascrizione-video`: un comando per capitolo video (`capitolo.py`) che converte in H.264,
+  trascrive con Whisper in locale (Markdown con i minuti e WebVTT), confronta il parlato con il copione,
+  propone i candidati delle immagini e delle riprese in ogni scena, rifà il video con la sola voce se
+  serve, scrive un rapporto per video e un foglio di controllo HTML da firmare. `--tutti` lancia tutti i
+  capitoli e riprende da dove si era fermato. Configurazione JSON per progetto; test sulle parti pure.
+
 ## [1.0.0] - 2026-10-10
 
 ### Aggiunto
