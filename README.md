@@ -79,6 +79,7 @@ spettano a te, esegue, verifica e ti riporta l'esito.
 | `dh-progetti` | `/dh-progetti:documentazione-attivita` | Racconta le attività nelle issue di GitHub con commenti firmati e screenshot, tiene PLAN.md allineato alle issue e controlla che il lavoro sia documentato | produzione |
 | `dh-progetti` | `/dh-progetti:controllo-prima-della-pr` | Lancia i controlli del progetto prima di aprire una pull request | sola lettura |
 | `dh-comunicazione` | `/dh-comunicazione:controllo-testi` | Controlla i testi visibili di file HTML, JS e Markdown con le regole di una configurazione JSON del progetto | sola lettura |
+| `dh-dati` | `/dh-dati:conversione-modelli-3d` | Converte i modelli 3D di una ricerca (COLLADA o glTF) in GLB leggeri per il web con Blender, in serie, con inventario, rapporto dei componenti di terzi e confronto GLB-inventario | bozze |
 <!-- fine-catalogo -->
 
 **Livello** dice cosa può modificare una skill:

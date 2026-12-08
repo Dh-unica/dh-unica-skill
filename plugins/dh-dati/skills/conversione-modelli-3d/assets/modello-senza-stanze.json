@@ -1,0 +1,40 @@
+{
+  "_come_si_usa": "Configurazione di un modello «senza stanze» (un villaggio, una fase intera). Copialo, rinominalo come `id` e cambia i valori. Le chiavi che cominciano con «_» sono commenti e gli script le ignorano. Obbligatori: `id` e `versione`; il resto è facoltativo.",
+
+  "id": "villaggio-1",
+  "_commento_id": "Minuscolo con trattini. Diventa il nome del nodo nel GLB, della riga dell'inventario e dei file di uscita.",
+
+  "tipo": "villaggio",
+  "_commento_tipo": "Etichetta libera (fase, villaggio, edificio…): va nell'inventario e negli extras del nodo. Predefinito: modello.",
+
+  "fase": "villaggio-1",
+  "_commento_fase": "Facoltativo. Id della fase come nel wiki del progetto, se il modello è una fase. Predefinito: l'id.",
+
+  "versione": "VILLAGGIO 1.skp (data del file)",
+  "_commento_versione": "Quale file è stato convertito, con la data. Obbligatorio: la scelta tra più versioni spetta agli autori.",
+
+  "wiki_id": "",
+  "certezza": "non-valutato",
+  "fonti": [],
+  "_commento_wiki": "Facoltativi. Se il modello ha una pagina nel wiki del progetto, `wiki_id`; certezza e fonti vengono dal wiki e non si scrivono a mano: finché non esiste la pagina restano non-valutato e vuote.",
+
+  "nord": "",
+  "_commento_nord": "Facoltativo. Se una fonte dice dov'è il nord scrivilo con la fonte; se manca, i metadati del GLB dicono «non indicato nel modello».",
+
+  "terzi": ["splitLog", "Barrel", "SCAA"],
+  "_commento_terzi": "Prefissi dei nomi dei componenti di terzi da togliere dal GLB in via prudenziale. Il rapporto dei terzi dice che cosa è stato tolto. La licenza non la decide la pipeline.",
+
+  "area_edificio": {
+    "x": [0.0, 100.0],
+    "y": [0.0, 100.0],
+    "ingombro_max_m": 100.0,
+    "provenienza": "come hai misurato l'area e quanti oggetti restano fuori"
+  },
+  "_commento_area_edificio": "Facoltativo: senza, non si toglie nessun oggetto sparso. Gli oggetti con il centro fuori dal rettangolo (metri, coordinate del modello) o più larghi di `ingombro_max_m` si tolgono e si contano.",
+
+  "riduzione": {"soglia_condivise": 1500, "quota_condivise": 0.08, "facce_massime": 150000, "saldatura_m": 0.001},
+  "_commento_riduzione": "Facoltativo (questi sono i valori predefiniti). Le mesh con più di `soglia_condivise` facce usate da più oggetti si riducono a `quota_condivise` una volta sola; poi si saldano i vertici entro `saldatura_m` e si riducono le facce fino a `facce_massime`.",
+
+  "provenienza": "VILLAGGIO 1.skp esportato in COLLADA; nessuna stanza",
+  "_commento_provenienza": "Facoltativo. Frase della colonna `provenienza` dell'inventario."
+}
