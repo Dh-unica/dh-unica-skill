@@ -2,7 +2,8 @@
 
 Il foglio mostra per ogni scena il fotogramma del video, il candidato proposto dal programma e il
 punteggio; chi controlla sceglie un esito, firma ed esporta un CSV. Le scene restano `verificato=no`
-finché una persona non firma: l'unione (`unisci_firme`) non tocca mai una scena senza firma.
+finché una persona non firma: l'unione (`unisci_firme`) non tocca mai una scena senza firma e si ferma
+con un errore se una firma ha un esito che non è tra quelli ammessi.
 """
 from __future__ import annotations
 
@@ -147,8 +148,12 @@ def unisci_firme(scene: list[dict], firme: list[dict]) -> list[dict]:
     firma resta `verificato=no`; con firma, `verificato` diventa «persona: Nome, data»."""
     per_scena = {}
     for f in firme:
-        if (f.get("esito") or "").strip() in ESITI and (f.get("firmato_da") or "").strip():
-            per_scena[str(f["scena"]).strip()] = f
+        esito = (f.get("esito") or "").strip().lower()
+        if esito and esito not in ESITI:
+            raise ValueError(f"scena {str(f.get('scena', '?')).strip()}: esito «{f['esito'].strip()}» non ammesso "
+                             f"(ammessi: {', '.join(ESITI)})")
+        if esito and (f.get("firmato_da") or "").strip():
+            per_scena[str(f["scena"]).strip()] = {**f, "esito": esito}
     out = []
     for s in scene:
         f = per_scena.get(str(s["scena"]).strip())
