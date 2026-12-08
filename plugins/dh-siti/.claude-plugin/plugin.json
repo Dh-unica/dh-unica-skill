@@ -1,7 +1,7 @@
 {
   "name": "dh-siti",
-  "version": "1.1.0",
-  "description": "Ricognizione e migrazione di minisiti di progetto (WordPress/Elementor o HTML statico) nei portali DH UNICA secondo la name convention {ambito}.dh.unica.it/{progetto}/.",
+  "version": "1.2.0",
+  "description": "Ricognizione e migrazione di minisiti di progetto (WordPress/Elementor o HTML statico) nei portali DH UNICA secondo la name convention {ambito}.dh.unica.it/{progetto}/; controllo nel browser delle pagine di un sito statico prima della pubblicazione.",
   "author": {
     "name": "Centro DH UNICA",
     "url": "https://dh.unica.it"
@@ -12,6 +12,7 @@
   "keywords": [
     "wordpress",
     "migrazione",
+    "anteprima",
     "minisiti",
     "dh-unica"
   ]
