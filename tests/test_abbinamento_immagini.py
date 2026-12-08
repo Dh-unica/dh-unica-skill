@@ -141,6 +141,20 @@ def test_doppione_il_punteggio_non_supera_097():
     assert regole.regola_doppione([("x/a.jpg", 1.0)], {"x/a.jpg": "A"}, 0.95)[1] == 0.97
 
 
+# ---------------------------------------------------------------- famiglie di copie
+
+def test_famiglie_raggruppano_le_copie_anche_per_catena():
+    simili = {"c.jpg": [("b.jpg", 0.99)], "b.jpg": [("a.jpg", 0.97), ("c.jpg", 0.99)], "a.jpg": [("b.jpg", 0.97)],
+              "z.jpg": [("a.jpg", 0.5)]}
+    f = regole.famiglie_doppioni(simili, 0.95)
+    assert f == {"a.jpg": "a.jpg", "b.jpg": "a.jpg", "c.jpg": "a.jpg"}  # z.jpg è sola: non compare
+
+
+def test_famiglie_senza_copie_e_sotto_soglia():
+    assert regole.famiglie_doppioni({"a.jpg": [("b.jpg", 0.9)]}, 0.95) == {}
+    assert regole.famiglie_doppioni({}, 0.95) == {}
+
+
 # ---------------------------------------------------------------- combina
 
 def test_combina_sceglie_il_punteggio_piu_alto():
@@ -319,7 +333,7 @@ def test_pagina_ha_foto_proposta_e_avviso_di_non_verificato():
     assert "anteprima non disponibile" in html  # b.jpg e c.jpg senza miniatura
     for esito in firme.ESITI:
         assert f'value="{esito}"' in html
-    assert "Applica al gruppo" in html and '"gruppo": "g1"' in html
+    assert "Applica al gruppo e alle copie" in html and '"gruppo": "g1"' in html and '"famiglia": ""' in html
 
 
 def test_pagina_non_si_rompe_con_caratteri_speciali_nel_nome():

@@ -93,6 +93,30 @@ def gruppi_per_pausa(foto: list[dict], pausa_s: float) -> dict[str, str]:
     return out
 
 
+def famiglie_doppioni(simili: dict[str, list[tuple[str, float]]], soglia: float) -> dict[str, str]:
+    """Raggruppa le copie: due foto con somiglianza ≥ `soglia` stanno nella stessa famiglia (anche per
+    catena). Restituisce rel → id della famiglia (il percorso più piccolo del gruppo); le foto senza
+    copie non compaiono. Serve a decidere una volta sola per tutte le copie."""
+    padre: dict[str, str] = {}
+
+    def trova(x: str) -> str:
+        while padre.setdefault(x, x) != x:
+            padre[x] = padre[padre[x]]
+            x = padre[x]
+        return x
+
+    for rel, vicini in simili.items():
+        for altro, sim in vicini:
+            if sim >= soglia and altro != rel:
+                a, b = trova(rel), trova(altro)
+                if a != b:
+                    padre[max(a, b)] = min(a, b)
+    famiglie: dict[str, list[str]] = {}
+    for rel in list(padre):
+        famiglie.setdefault(trova(rel), []).append(rel)
+    return {rel: radice for radice, membri in famiglie.items() if len(membri) > 1 for rel in membri}
+
+
 # ---------------------------------------------------------------- sequenza
 
 def regola_sequenza(t: float | None, noti: list[tuple[float, str]], pausa_s: float) -> tuple[str, float, str] | None:

@@ -16,7 +16,9 @@ uniscono; se propongono documenti diversi il motivo lo dice («in disaccordo»).
 `registro` e `cartella` danno l'etichetta; `doppione` e `sequenza` la estendono alle foto che non l'hanno
 (un solo passaggio, senza catene). Le foto senza ora di scatto (nessun EXIF) non hanno `sequenza`.
 Il `gruppo` di ogni foto è l'insieme degli scatti di seguito nella stessa cartella (pausa > `pausa_s` o
-cartella diversa = nuovo gruppo): serve a chi controlla per decidere a colpo d'occhio.
+cartella diversa = nuovo gruppo): serve a chi controlla per decidere a colpo d'occhio. La `famiglia` raccoglie
+le copie (somiglianza ≥ `soglie.doppione`, anche per catena) ed è vuota per le foto senza copie: la pagina
+di conferma ha un pulsante che applica l'esito scelto a tutto il gruppo e alle copie che non ne hanno uno.
 
 ## Misura
 
@@ -40,7 +42,7 @@ sempre da dove vengono i casi noti: la misura vale per quel tipo di foto.
 
 ## Uscite
 
-- `proposte.csv`: `foto, gruppo, documento, segnatura, punteggio, regola, motivo, verificato, note`
+- `proposte.csv`: `foto, gruppo, famiglia, documento, segnatura, punteggio, regola, motivo, verificato, note`
 - `firme-<id>.csv` (esportato dalla pagina): `foto, esito, documento, firmato_da, data, note`; esiti
   `conferma`, `corretto` (serve `documento`, che deve stare nel registro o tra i fascicoli), `nessuno`
 - `proposte-firmate.csv`: come `proposte.csv`, con `verificato = persona: Nome, data` per le foto firmate

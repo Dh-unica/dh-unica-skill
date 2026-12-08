@@ -41,7 +41,7 @@ import abbinamento_misura as misura_mod  # noqa: E402
 import abbinamento_pagina as pagina_mod  # noqa: E402
 import abbinamento_regole as reg  # noqa: E402
 
-COLONNE = ["foto", "gruppo", "documento", "segnatura", "punteggio", "regola", "motivo", "verificato", "note"]
+COLONNE = ["foto", "gruppo", "famiglia", "documento", "segnatura", "punteggio", "regola", "motivo", "verificato", "note"]
 
 
 # ---------------------------------------------------------------- lettura delle foto
@@ -139,6 +139,7 @@ def costruisci_proposte(foto: list[dict], simili: dict, cfg: dict) -> list[dict]
     noti_tempo = sorted((f["t"], et[f["rel"]]) for f in foto if f["rel"] in et and f["t"] is not None)
     gruppi = reg.gruppi_per_pausa(foto, cfg["soglie"]["pausa_s"])
     docs = documenti_noti(foto, cfg)
+    famiglie = reg.famiglie_doppioni(simili, cfg["soglie"]["doppione"])
     righe = []
     for f in foto:
         p = reg.proponi_foto(f, noti_tempo if f["rel"] not in et else [], et if f["rel"] not in et else {},
@@ -146,7 +147,7 @@ def costruisci_proposte(foto: list[dict], simili: dict, cfg: dict) -> list[dict]
                              cfg["cartelle_documento"], cfg["soglie"]["pausa_s"], cfg["soglie"]["doppione"])
         if p and p["punteggio"] < cfg["soglie"]["punteggio_minimo"]:
             p = None
-        riga = {"foto": f["rel"], "gruppo": gruppi[f["rel"]], "documento": "", "segnatura": "", "punteggio": "",
+        riga = {"foto": f["rel"], "gruppo": gruppi[f["rel"]], "famiglia": famiglie.get(f["rel"], ""), "documento": "", "segnatura": "", "punteggio": "",
                 "regola": "", "motivo": "nessuna regola ha una proposta", "verificato": "no", "note": ""}
         if p:
             riga.update(documento=p["documento"], segnatura=docs.get(p["documento"], {}).get("segnatura", ""),
@@ -174,7 +175,9 @@ def cmd_proponi(args) -> None:
     regole: dict[str, int] = {}
     for r in righe:
         regole[r["regola"] or "nessuna"] = regole.get(r["regola"] or "nessuna", 0) + 1
-    print(f"proposte.csv: {len(righe)} foto, {con} con documento proposto, {len(righe) - con} senza")
+    fam = {r["famiglia"] for r in righe if r["famiglia"]}
+    print(f"proposte.csv: {len(righe)} foto, {con} con documento proposto, {len(righe) - con} senza; "
+          f"{sum(1 for r in righe if r['famiglia'])} foto in {len(fam)} famiglie di copie")
     for k, v in sorted(regole.items()):
         print(f"  {k}: {v}")
 

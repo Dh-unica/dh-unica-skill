@@ -50,11 +50,11 @@ function filtra(){const m=$('filtro').value,s=parseFloat($('soglia').value)||0;
   FOTO.forEach((f,n)=>{const el=$('foto-'+n),e=$('esito-'+n).value;let v=true;
     if(m==='aperte')v=!e; else if(m==='senza')v=!f.documento; else if(m==='deboli')v=!e&&f.punteggio<s;
     else if(m==='fatte')v=!!e; el.hidden=!v;});}
-function gruppo(n){const g=FOTO[n].gruppo,e=$('esito-'+n).value,d=$('documento-'+n).value;
+function gruppo(n){const g=FOTO[n].gruppo,f0=FOTO[n].famiglia,e=$('esito-'+n).value,d=$('documento-'+n).value;
   if(!e){alert('Scegli prima l\\u2019esito di questa foto.');return;}
-  const dest=FOTO.map((f,i)=>i).filter(i=>i!==n&&FOTO[i].gruppo===g&&!$('esito-'+i).value);
-  if(!dest.length){alert('Le altre foto del gruppo hanno gi\\u00e0 un esito.');return;}
-  if(!confirm('Applico lo stesso esito'+(d?' e documento':'')+' a '+dest.length+' foto del gruppo che non ne hanno uno? Guardale prima.'))return;
+  const dest=FOTO.map((f,i)=>i).filter(i=>i!==n&&(FOTO[i].gruppo===g||(f0&&FOTO[i].famiglia===f0))&&!$('esito-'+i).value);
+  if(!dest.length){alert('Le altre foto del gruppo e le copie hanno gi\\u00e0 un esito.');return;}
+  if(!confirm('Applico lo stesso esito'+(d?' e documento':'')+' a '+dest.length+' foto dello stesso gruppo o copie che non ne hanno uno? Guardale prima.'))return;
   dest.forEach(i=>{$('esito-'+i).value=e;$('documento-'+i).value=d;salva(i);});}
 function csv(v){v=String(v);return /[",\\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function esporta(){const chi=$('firmato_da').value.trim();
@@ -91,13 +91,13 @@ def genera(id_: str, titolo: str, proposte: list[dict], documenti: list[dict], m
             punti = float(p.get("punteggio") or 0)
         except ValueError:
             punti = 0.0
-        meta.append({"foto": p["foto"], "gruppo": p.get("gruppo", ""), "documento": p.get("documento", ""), "punteggio": punti})
+        meta.append({"foto": p["foto"], "gruppo": p.get("gruppo", ""), "famiglia": p.get("famiglia", ""), "documento": p.get("documento", ""), "punteggio": punti})
         proposta = (f'{html.escape(doc.get("titolo") or p["documento"])}' if p.get("documento")
                     else '<em>nessuna proposta</em>')
         blocchi.append(f"""
 <section class="foto" id="foto-{n}">
  <h2>{html.escape(p['foto'])}</h2>
- <figure>{img}<figcaption>Gruppo di scatti: {html.escape(p.get('gruppo', '') or '–')}</figcaption></figure>
+ <figure>{img}<figcaption>Gruppo di scatti: {html.escape(p.get('gruppo', '') or '–')}{(' · copie: ' + html.escape('/'.join(p['famiglia'].rsplit('/', 2)[-2:]))) if p.get('famiglia') else ''}</figcaption></figure>
  <dl class="proposta">
   <dt>Documento proposto (generato in automatico, non verificato)</dt><dd>{proposta}</dd>
   <dt>Segnatura</dt><dd>{html.escape(p.get('segnatura', '') or doc.get('segnatura', '') or 'non indicata')}</dd>
@@ -109,7 +109,7 @@ def genera(id_: str, titolo: str, proposte: list[dict], documenti: list[dict], m
   <label>Esito<select id="esito-{n}" onchange="salva({n})">{opzioni}</select></label>
   <label>Documento giusto (se la proposta è sbagliata)<input id="documento-{n}" list="documenti" oninput="salva({n})"></label>
   <label>Note<textarea id="note-{n}" rows="2" oninput="salva({n})"></textarea></label>
-  <button type="button" onclick="gruppo({n})" title="Copia esito e documento sulle altre foto dello stesso gruppo di scatti che non hanno un esito">Applica al gruppo</button>
+  <button type="button" onclick="gruppo({n})" title="Copia esito e documento sulle altre foto dello stesso gruppo di scatti, o copie di questa, che non hanno un esito">Applica al gruppo e alle copie</button>
  </div>
 </section>""")
     js = JS % {"id": json.dumps(id_), "foto": json.dumps(meta)}
