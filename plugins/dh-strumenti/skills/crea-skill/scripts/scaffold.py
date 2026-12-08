@@ -24,6 +24,13 @@ SKILL_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 LIVELLI = ("sola lettura", "bozze", "produzione")
 
 
+def prima_frase(text: str) -> str:
+    """Prima frase: si ferma al primo punto seguito da spazio o dalla fine del testo, non dentro un nome di file."""
+    text = text.strip()
+    match = re.search(r"\.(?:\s|$)", text)
+    return (text[:match.start()] if match else text).strip()
+
+
 def render(text: str, values: dict[str, str]) -> str:
     for key, value in values.items():
         text = text.replace("{{" + key + "}}", value)
@@ -118,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         add_skill_row_to_plugin_readme(plugin_dir, args.plugin, args.skill, args.livello)
     created += copy_template(TEMPLATE / "skill", skill_dir, values)
-    add_index_row(root, args.plugin, args.skill, args.skill_descrizione.split(".")[0], args.livello)
+    add_index_row(root, args.plugin, args.skill, prima_frase(args.skill_descrizione), args.livello)
     for path in created:
         print(f"creato  {path.relative_to(root)}")
     print("\nProssimi passi: completa i TODO, aggiorna CHANGELOG e version, poi esegui check_skills.py.")
