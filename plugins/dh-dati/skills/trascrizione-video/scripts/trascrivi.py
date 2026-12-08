@@ -34,6 +34,9 @@ import tempfile
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import sostituzioni_parlato  # noqa: E402
+
 NOTA_NON_VERIFICATO = "generato con Whisper large-v3, non verificato"
 # Campi di verifica (#58, regola C3): chi ha prodotto il testo e se una persona l'ha controllato.
 # Una persona che ascolta il video aggiunge a mano «verifica: persona: Nome, data, che cosa» in testa al
@@ -129,8 +132,10 @@ def vtt_ts(s: float) -> str:
     return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d}.{ms % 1000:03d}"
 
 
-def scrivi_vtt(p: Path, segmenti, nota: str) -> None:
+def scrivi_vtt(p: Path, segmenti, nota: str, sostituzioni: str = "") -> None:
     righe = ["WEBVTT", "", f"NOTE {nota}", "", f"NOTE prodotto_da: {PRODOTTO_DA}", "", f"NOTE verifica: {VERIFICA}", ""]
+    if sostituzioni:
+        righe += [f"NOTE sostituzioni dopo la trascrizione: {sostituzioni}", ""]
     for i, (a, b, t) in enumerate(segmenti, 1):
         righe += [str(i), f"{vtt_ts(a)} --> {vtt_ts(b)}", t, ""]
     p.write_text("\n".join(righe), encoding="utf-8")
@@ -143,6 +148,7 @@ def scrivi_md(p: Path, a, segmenti, durata, t_tot, t_trascr, dispositivo) -> Non
              f"lingua: {a.lingua}", f"modello: Whisper {a.modello} (faster-whisper, float16)" if dispositivo == "cuda"
              else f"modello: Whisper {a.modello} (faster-whisper, CPU int8)",
              f"parole_suggerite: \"{glossario}\"" if glossario else "parole_suggerite: nessuna",
+             *([f"sostituzioni: \"{a.sostituzioni_nota.replace(chr(34), chr(39))}\""] if getattr(a, "sostituzioni_nota", "") else []),
              f"segmenti: {len(segmenti)}", f"tempo_elaborazione: \"{t_tot:.0f} s ({t_tot / (durata / 60):.1f} s per minuto di video)\"",
              f"data: {dt.date.today().isoformat()}",
              "stato: generato in automatico, non verificato",
@@ -167,10 +173,16 @@ def main() -> None:
     ap.add_argument("--vtt", type=Path, help="WebVTT di uscita (non scritto se non c'è parlato)")
     ap.add_argument("--lingua", default="it")
     ap.add_argument("--glossario", help="parole da suggerire a Whisper (nomi propri, toponimi); va dichiarato")
+    ap.add_argument("--sostituisci", action="append", default=[], metavar="SBAGLIATO=GIUSTO",
+                    help="sostituzione dopo Whisper, a parole intere (ripetibile); si conta e si dichiara")
     ap.add_argument("--nota-vtt", default=NOTA_NON_VERIFICATO, help="testo della riga NOTE del .vtt")
     ap.add_argument("--modello", default="large-v3", help="modello Whisper (default large-v3)")
     a = ap.parse_args()
     a.id = a.id or a.file.stem
+    try:
+        coppie = sostituzioni_parlato.coppie_da_argomenti(a.sostituisci)
+    except ValueError as e:
+        ap.error(str(e))
     assicura_librerie_cuda()
     durata = durata_file(a.file)
     t0 = time.monotonic()
@@ -179,10 +191,14 @@ def main() -> None:
         estrai_wav(a.file, wav)
         segmenti, t_carico, t_trascr, dispositivo = trascrivi(wav, a.lingua, a.glossario, a.modello)
     t_tot = time.monotonic() - t0
+    segmenti, conteggi = sostituzioni_parlato.applica(segmenti, coppie)
+    a.sostituzioni_nota = sostituzioni_parlato.descrivi(conteggi, coppie)
     a.md.parent.mkdir(parents=True, exist_ok=True)
     scrivi_md(a.md, a, segmenti, durata, t_tot, t_trascr, dispositivo)
     if a.vtt and segmenti:
-        scrivi_vtt(a.vtt, segmenti, a.nota_vtt)
+        scrivi_vtt(a.vtt, segmenti, a.nota_vtt, a.sostituzioni_nota)
+    if a.sostituzioni_nota:
+        print(f"Sostituzioni: {a.sostituzioni_nota}", flush=True)
     print(f"{len(segmenti)} segmenti, durata {durata:.1f} s, caricamento modello {t_carico:.0f} s, "
           f"trascrizione {t_trascr:.0f} s, totale {t_tot:.0f} s ({t_tot / (durata / 60):.1f} s/min)", flush=True)
 

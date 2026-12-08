@@ -10,6 +10,23 @@ non ricevono l'aggiornamento.
 - `abbinamento-immagini`: `--media` con un percorso relativo (`--media .`) non fa più fallire `proponi` con
   «is not in the subpath»: il percorso si risolve appena letto (issue #22).
 
+## [1.3.1] - 2026-12-08
+
+### Aggiunto
+- `trascrizione-video`: `sostituzioni` nella configurazione (comuni e per capitolo): coppie
+  «sbagliato»: «giusto» applicate dopo Whisper, a parole intere, per i nomi propri che il glossario non
+  basta a far scrivere bene. Ogni coppia è contata e annotata nell'intestazione del Markdown, nelle `NOTE`
+  del WebVTT e nel rapporto; la trascrizione resta «generato in automatico, non verificato» (issue #11).
+
+### Corretto
+- `trascrizione-video`: `capitolo.py --unisci` si ferma con un errore che elenca gli esiti ammessi
+  (conferma, corretto, nessuno) se una firma ne ha uno diverso, invece di ignorarla senza avviso; gli
+  errori delle firme escono con codice 2 e senza traccia dello stack (issue #11).
+
+### Documentato
+- Nel README: lo scarto sul taglio 7/8 del capitolo 04 (un movimento del modellino 3D, non la dissolvenza) e il tempo del passo
+  `scene` con e senza indice delle impronte (issue #11).
+
 ## [1.3.0] - 2026-12-08
 
 ### Aggiunto

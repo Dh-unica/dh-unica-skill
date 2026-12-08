@@ -17,6 +17,8 @@ rapporto = importlib.import_module("rapporto")
 stato = importlib.import_module("stato")
 converti_video = importlib.import_module("converti_video")
 misura_candidati = importlib.import_module("misura_candidati")
+sostituzioni_parlato = importlib.import_module("sostituzioni_parlato")
+trascrivi = importlib.import_module("trascrivi")
 
 
 # ---------------------------------------------------------------- configurazione
@@ -276,6 +278,21 @@ def test_unisci_corretto_senza_file_errore():
         foglio.unisci_firme(SCENE, [{"scena": "2", "esito": "corretto", "firmato_da": "A", "data": "d"}])
 
 
+def test_unisci_esito_non_ammesso_ferma_con_l_elenco_degli_esiti():
+    firme = [{"scena": "1", "esito": "conferma", "firmato_da": "A", "data": "d"},
+             {"scena": "2", "esito": "confermato", "firmato_da": "A", "data": "d"}]
+    with pytest.raises(ValueError) as e:
+        foglio.unisci_firme(SCENE, firme)
+    msg = str(e.value)
+    assert "scena 2" in msg and "confermato" in msg
+    assert all(esito in msg for esito in foglio.ESITI)  # conferma, corretto, nessuno
+
+
+def test_unisci_esito_maiuscolo_o_con_spazi_e_ammesso():
+    out = foglio.unisci_firme(SCENE, [{"scena": "2", "esito": " Conferma ", "firmato_da": "A", "data": "d"}])
+    assert out[1]["verificato"] == "persona: A, d"
+
+
 def test_csv_andata_e_ritorno():
     testo = foglio.scrivi_csv(SCENE, list(SCENE[0]))
     assert foglio.leggi_csv(testo) == SCENE
@@ -439,3 +456,79 @@ def test_precisione_e_richiamo_ignorano_il_tempo_dopo_la_chiocciola():
 def test_misura_senza_proposte_non_divide_per_zero():
     m = misura_candidati.misura([{"scena": "1", "file_trovato": ""}], [{"scena": "1", "file_trovato": ""}])
     assert m["precisione"] is None and m["richiamo"] is None
+
+
+# ---------------------------------------------------------------- sostituzioni dopo Whisper
+
+SEGMENTI = [(0.0, 2.0, "Il palazzo di Vilasor, a Vilasor."), (2.0, 4.0, "Vilasorino non cambia."), (4.0, 5.0, "Altro")]
+
+
+def test_sostituzioni_parole_intere_e_conteggio():
+    nuovi, conteggi = sostituzioni_parlato.applica(SEGMENTI, {"Vilasor": "Villasor"})
+    assert nuovi[0][2] == "Il palazzo di Villasor, a Villasor."
+    assert nuovi[1][2] == "Vilasorino non cambia."  # solo parole intere
+    assert conteggi == {"Vilasor": 2}
+    assert nuovi[0][:2] == (0.0, 2.0) and SEGMENTI[0][2].startswith("Il palazzo di Vilasor")  # l'ingresso non cambia
+
+
+def test_sostituzioni_senza_coppie_o_senza_occorrenze():
+    assert sostituzioni_parlato.applica(SEGMENTI, {}) == (list(SEGMENTI), {})
+    _, conteggi = sostituzioni_parlato.applica(SEGMENTI, {"Mai": "Presente"})
+    assert conteggi == {}
+
+
+def test_sostituzioni_non_si_concatenano():
+    nuovi, _ = sostituzioni_parlato.applica([(0, 1, "a b")], {"a": "b", "b": "c"})
+    assert nuovi[0][2] == "b c"
+
+
+def test_sostituzioni_frasi_con_spazi_e_apostrofi():
+    nuovi, c = sostituzioni_parlato.applica([(0, 1, "Casa Castello e l'Arcibescovo")], {"Casa Castello": "Casa Castello (palazzo)"})
+    assert nuovi[0][2].startswith("Casa Castello (palazzo) e") and c == {"Casa Castello": 1}
+
+
+def test_coppie_da_argomenti():
+    assert sostituzioni_parlato.coppie_da_argomenti(["Vilasor=Villasor", "a b=c"]) == {"Vilasor": "Villasor", "a b": "c"}
+    with pytest.raises(ValueError, match="sbagliato=giusto"):
+        sostituzioni_parlato.coppie_da_argomenti(["senza uguale"])
+    with pytest.raises(ValueError):
+        sostituzioni_parlato.coppie_da_argomenti(["=vuoto"])
+
+
+def test_descrizione_delle_sostituzioni():
+    d = sostituzioni_parlato.descrivi({"Vilasor": 2}, {"Vilasor": "Villasor", "Mai": "x"})
+    assert d == "Vilasor → Villasor (2); Mai → x (0)"
+    assert sostituzioni_parlato.descrivi({}, {}) == ""
+
+
+def test_sostituzioni_annotate_nel_vtt_e_nel_markdown(tmp_path):
+    nota = "Vilasor → Villasor (2)"
+    vtt = tmp_path / "s.vtt"
+    trascrivi.scrivi_vtt(vtt, [(0.0, 1.0, "Villasor")], trascrivi.NOTA_NON_VERIFICATO, nota)
+    assert f"NOTE sostituzioni dopo la trascrizione: {nota}" in vtt.read_text(encoding="utf-8")
+    vtt2 = tmp_path / "s2.vtt"
+    trascrivi.scrivi_vtt(vtt2, [(0.0, 1.0, "x")], trascrivi.NOTA_NON_VERIFICATO)
+    assert "sostituzioni" not in vtt2.read_text(encoding="utf-8")
+    from argparse import Namespace
+    a = Namespace(id="c", file="v.mpg", origine_catalogo=None, sha256=None, lingua="it", modello="large-v3",
+                  glossario=None, titolo="C", sostituzioni_nota=nota)
+    md = tmp_path / "t.md"
+    trascrivi.scrivi_md(md, a, [(0.0, 1.0, "Villasor")], 10.0, 5.0, 4.0, "cpu")
+    testo = md.read_text(encoding="utf-8")
+    assert f'sostituzioni: "{nota}"' in testo and "stato: generato in automatico, non verificato" in testo
+
+
+def test_configurazione_sostituzioni_comuni_e_per_capitolo(tmp_path):
+    p = scrivi_cfg(tmp_path, {"sostituzioni": {"Vilasor": "Villasor"}, "capitoli": [
+        {"id": "c1", "video": "a.mp4"},
+        {"id": "c2", "video": "b.mp4", "sostituzioni": {"Mauro": "Maurizio", "Vilasor": "Villasor Alto"}}]})
+    cfg = configurazione.leggi(p)
+    assert cfg["capitoli"][0]["sostituzioni"] == {"Vilasor": "Villasor"}
+    assert cfg["capitoli"][1]["sostituzioni"] == {"Vilasor": "Villasor Alto", "Mauro": "Maurizio"}
+
+
+def test_configurazione_sostituzioni_non_valide(tmp_path):
+    for brutte in (["a", "b"], {"a": 3}, {"": "x"}):
+        p = scrivi_cfg(tmp_path, {"sostituzioni": brutte, "capitoli": [{"id": "c1", "video": "a.mp4"}]})
+        with pytest.raises(configurazione.ErroreConfigurazione, match="sostituzioni"):
+            configurazione.leggi(p)

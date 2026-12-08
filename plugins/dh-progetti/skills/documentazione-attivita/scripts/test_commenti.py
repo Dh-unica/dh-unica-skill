@@ -38,6 +38,22 @@ class Firma(unittest.TestCase):
         self.assertIsNone(c.leggi_firma("**x** · inventato · y"))
         self.assertIsNone(c.leggi_firma(""))
 
+    def test_firma_combinata(self):
+        corpo = "**coordinatore** · avvio e avanzamento · Claude Opus 5.5\n\ntesto"
+        self.assertEqual(c.tipi_firma(corpo), ("avvio", "avanzamento"))
+        self.assertEqual(c.leggi_firma(corpo), ("coordinatore", "avvio", "Claude Opus 5.5"))
+
+    def test_firma_con_specificazione_tra_parentesi(self):
+        corpo = "**sviluppatore** · chiusura (parte di Villasor) · Claude Sonnet 5.5\n"
+        self.assertEqual(c.tipi_firma(corpo), ("chiusura",))
+        self.assertEqual(c.leggi_firma(corpo)[2], "Claude Sonnet 5.5")
+
+    def test_tipo_sconosciuto_resta_fuori(self):
+        self.assertEqual(c.tipi_firma("**x** · revisione · y"), ("revisione",))
+        self.assertEqual(c.tipi_firma("**x** · revisione e commento · y"), ("revisione",))
+        self.assertEqual(c.tipi_firma("**x** · inventato · y"), ())
+        self.assertEqual(c.tipi_firma("Bel lavoro!"), ())
+
 
 class Tempo(unittest.TestCase):
     def test_tempo_dichiarato(self):
@@ -93,6 +109,18 @@ class FattoQuando(unittest.TestCase):
 
 
 class ValutaIssue(unittest.TestCase):
+    def test_firme_combinate_contano_per_ogni_tipo_nominato(self):
+        combinato = "**coordinatore** · avvio e avanzamento · Claude Opus 5.5\n\ntesto"
+        chiusura = "**dev** · chiusura (parte di Villasor) · Sonnet\n\n**Tempo:** 20 min\n\n```\nok\n```"
+        v = c.valuta_issue(issue(commenti=[combinato, chiusura]))
+        self.assertEqual(v["mancanze"], [])
+        self.assertTrue(v["esito"]["avvio"] and v["esito"]["chiusura"])
+
+    def test_revisione_non_conta_come_avvio(self):
+        v = c.valuta_issue(issue(stato="OPEN", progetto="In Progress",
+                                 commenti=["**critico** · revisione · Opus\n\ntesto"]))
+        self.assertIn("avvio", v["mancanze"])
+
     def test_issue_documentata(self):
         v = c.valuta_issue(issue(commenti=[AVVIO, CHIUSURA]))
         self.assertEqual(v["mancanze"], [])

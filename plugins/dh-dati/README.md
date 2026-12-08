@@ -215,6 +215,29 @@ pubblicarla. Nessuna credenziale.
 - Il confronto con il copione è parola per parola, senza maiuscole e punteggiatura: scrive in cifre i numeri a
   lettere fino a venti (esclusi «uno», «una», «sei») e non riconosce sinonimi o grafie diverse.
 - Una GPU occupata da altri processi rallenta o ferma la trascrizione.
+- **Un taglio può cadere su un movimento dentro la scena, non sulla dissolvenza.** Sul capitolo 04 del
+  progetto di prova 9 tagli su 10 coincidono con la tabella del pilota; il settimo (diapositiva con la
+  pianta → ripresa della sala) cade a 01:12.20 invece di 01:13.00. Spiegato con i fotogrammi: la
+  diapositiva ha in alto a destra un modellino 3D animato per tutta la scena e il suo cambio di
+  inquadratura a 72,2 s dà il primo salto d'impronta (il campionamento a 1 s con la ricerca a 10 fotogrammi
+  al secondo lo trova); la vera dissolvenza (pianta che sfuma in bianco da 72,8 s circa, ripresa che esce dal
+  nero a 73,4 s) è vista da ffmpeg a 73,36 s, ma quel taglio viene assorbito perché dista meno di
+  `soglie.scena_minima` (1,5 s) dal primo. Il taglio del pilota (73,0 s, a metà della dissolvenza) è quello
+  giusto a occhio; lo scarto di 0,8 s non cambia il candidato della scena 8 (stesso file e stesso minuto). Non
+  dipende dalla soglia di ffmpeg né dal deinterlacciamento: sul video convertito in H.264 progressivo i tagli
+  sono gli stessi, e il codice del pilota rilanciato oggi dà 01:12.20 anche lui (l'01:13.00 della sua tabella
+  è quindi un ritocco a mano o l'esito di una versione precedente: non si può sapere, il file ha un solo
+  commit). Il codice non cambia: tra i gruppi di tagli vicini del capitolo, la regola «vale il primo» dà il
+  risultato del pilota in 4 su 5; una regola che dà 73,0 qui ne sposterebbe un'altra. Chi firma il foglio
+  sposta il taglio dove serve.
+
+- **Il tempo del passo `scene` dipende dall'indice delle impronte.** La prima esecuzione costruisce
+  l'indice di tutti i candidati (nel progetto di prova 12.402 immagini e fotogrammi, circa 180 video): sul
+  capitolo 04 (96 s di video, 22 thread) il passo ha preso 708 s, di cui circa 556 per l'indice. Con
+  l'indice già nella cache (`<uscita>/_indice/`, condivisa tra i capitoli) lo stesso passo prende 152 s
+  (il confronto di ogni scena con tutti i candidati): è il tempo di ogni capitolo successivo. Una prova che
+  si interrompe e riprende riusa il lavoro fatto, perciò il tempo di un'esecuzione ripresa non è quello di
+  una a freddo. Le misure sono state prese con la macchina carica da altri lavori (carico 25–30 su 22 core).
 
 Per `abbinamento-immagini`: [`uv`](https://docs.astral.sh/uv/), che al primo avvio scarica `numpy`, `Pillow`,
 `imagehash` e OpenCV; una configurazione JSON del progetto (modello in `skills/abbinamento-immagini/assets/`).
