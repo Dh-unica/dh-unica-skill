@@ -48,6 +48,12 @@ class TestTestoVisibile(unittest.TestCase):
         self.assertNotIn("ok", visibile)
         self.assertEqual(visibile.split("\n")[2].strip().startswith("Misure"), True)
 
+    def test_js_stringa_con_html_tiene_solo_il_testo_visibile(self):
+        js = "x.innerHTML = `<button data-fonte=\"raw/a.csv\">Leggi la riga del catalogo</button>`;"
+        visibile = ct.testo_visibile(js, "js")
+        self.assertIn("Leggi la riga del catalogo", visibile)
+        self.assertNotIn("raw/a.csv", visibile)
+
     def test_js_stringa_multiriga(self):
         js = "const t = `prima riga\nseconda riga`;\nfoo();"
         visibile = ct.testo_visibile(js, "js")
@@ -124,6 +130,11 @@ class TestRegolaVicinanza(unittest.TestCase):
         reg = regola(modello=r"\d+,\d+ m", senza=r"circa", distanza=30)
         self.assertEqual(len(rilievi("28,05 m di larghezza", regole=[reg])), 1)
         self.assertEqual(rilievi("circa 28,05 m di larghezza", regole=[reg]), [])
+
+    def test_tranne_esclude_il_caso_con_la_parola_vicina(self):
+        reg = regola(modello=r"\bdigital[ei]\b", flags="i", tranne=r"umanistica digitale", distanza=20)
+        self.assertEqual(rilievi("il centro di umanistica digitale", regole=[reg]), [])
+        self.assertEqual(len(rilievi("la memoria digitale", regole=[reg])), 1)
 
     def test_controlla_riferito_a_file_o_modelli(self):
         reg = regola(modello=r"controllat\w+", vicino=r"\b(?:file|modell\w+)\b", distanza=30)

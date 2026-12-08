@@ -47,6 +47,7 @@ class Regola:
     citazioni: bool = False       # cerca anche dentro «…», “…” e codice
     vicino: re.Pattern | None = None
     senza: re.Pattern | None = None
+    tranne: re.Pattern | None = None   # eccezione: se sta entro `distanza` caratteri, la regola non scatta
     distanza: int = 40
     tipi: frozenset = frozenset()  # vuoto = tutti
 
@@ -66,6 +67,7 @@ class Regola:
                 citazioni=bool(d.get("citazioni", False)),
                 vicino=re.compile(d["vicino"], flags) if d.get("vicino") else None,
                 senza=re.compile(d["senza"], flags) if d.get("senza") else None,
+                tranne=re.compile(d["tranne"], flags) if d.get("tranne") else None,
                 distanza=int(d.get("distanza", 40)), tipi=frozenset(d.get("tipi", [])),
             )
         except re.error as errore:
@@ -140,7 +142,10 @@ def _js(testo: str) -> str:
         uscita.append("\n" * testo[fine:m.start()].count("\n"))
         fine = m.end()
         if pezzo[0] in "'\"`" and RE_PAROLE.search(pezzo):
-            uscita.append(pezzo[1:-1].replace("\\n", " ").replace("\\'", "'").replace('\\"', '"') + "  ")
+            contenuto = pezzo[1:-1].replace("\\n", " ").replace("\\'", "'").replace('\\"', '"')
+            if re.search(r"<[A-Za-z/]", contenuto):   # una stringa che contiene HTML: conta solo il testo che si vede
+                contenuto = _html(contenuto)
+            uscita.append(contenuto + "  ")
         else:
             uscita.append("\n" * pezzo.count("\n"))
     uscita.append("\n" * testo[fine:].count("\n"))
@@ -201,6 +206,8 @@ def controlla_testo(testo: str, tipo: str, regole: list[Regola], glossario: list
             if r.vicino and not r.vicino.search(finestra.replace(m.group(0), " ", 1)):
                 continue
             if r.senza and r.senza.search(finestra):
+                continue
+            if r.tranne and r.tranne.search(finestra):
                 continue
             viste.add(riga)
             trovati.append(Rilievo(nome_file, riga, r.id, r.gravita, r.messaggio, r.fonte, m.group(0)))

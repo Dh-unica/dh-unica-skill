@@ -47,7 +47,7 @@ JSON; esce con 1 se c'è un rilievo di gravità «errore». Non modifica nulla.
    configurazione (per esempio un'esclusione), non di ignorarli a voce.
 3. La configurazione è documentata nel README del plugin: `insiemi` (file, esclusioni, gruppi di regole),
    `regole` (modello, `flags`, `messaggio`, `gravita`, `fonte`, `citazioni`, `vicino`, `senza`,
-   `distanza`, `tipi`) e `glossario` (termine, spiegazione). La skill controlla che la configurazione sia
+   `tranne`, `distanza`, `tipi`) e `glossario` (termine, spiegazione). La skill controlla che la configurazione sia
    valida prima di leggere i file.
 
 I file della skill si richiamano con `${CLAUDE_SKILL_DIR}/…`; quelli condivisi del plugin con

@@ -10,7 +10,7 @@ non ricevono l'aggiornamento.
 - Skill `controllo-testi` (sola lettura): controlla i testi visibili di file HTML, JS e Markdown con le
   regole di una configurazione JSON del progetto (parole e formule da segnalare con gravità e fonte, gergo
   da tenere fuori dallo schermo, glossario dei termini da spiegare, regole per vicinanza, cartelle ed
-  esclusioni). Uscita file, riga, regola, messaggio; `--json`; codice d'uscita 1 se c'è un errore. Nessuna
+  esclusioni, eccezioni con `tranne`). Uscita file, riga, regola, messaggio; `--json`; codice d'uscita 1 se c'è un errore. Nessuna
   parola di progetto nel codice.
 
 ## [1.2.0] - 2026-12-07
