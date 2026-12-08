@@ -103,7 +103,7 @@ La skill non decide al posto tuo: per ogni scelta variabile propone un'opzione c
   configurazione).
 - `documentazione` riconosce i commenti per la firma `**ruolo** · avvio|avanzamento|chiusura · modello`;
   commenti scritti in altra forma non contano.
-- Il controllo `branch` non fa `git fetch`: confronta con l'ultimo `origin/main` noto.
+- Il controllo `branch` non usa la rete: confronta con l'ultimo `origin/main` noto e avvisa (senza fallire) se l'ultimo `git fetch` risale a più di un giorno fa; `--fetch` aggiorna prima la base (senza rete prosegue con un avviso).
 - I controlli girano uno dopo l'altro, non in parallelo.
 - Il formato del piano riconosciuto è quello a schede `## Titolo {#id}` e compiti `- [ ] Titolo (#n) {#id}`.
 

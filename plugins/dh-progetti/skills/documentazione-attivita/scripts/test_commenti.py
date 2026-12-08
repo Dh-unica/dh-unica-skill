@@ -54,6 +54,21 @@ class Tempo(unittest.TestCase):
     def test_manca(self):
         self.assertIsNone(c.tempo_dichiarato("Il tempo è passato."))
 
+    def test_tempo_sotto_un_titolo(self):
+        corpo = "## Risultato\nfatto\n\n## Tempo e uso dell'AI\nCirca 2 ore di lavoro. Il modello ha scritto la bozza.\n\n## Altro\nx"
+        self.assertEqual(c.tempo_dichiarato(corpo), "Circa 2 ore di lavoro. Il modello ha scritto la bozza.")
+
+    def test_tempo_nel_titolo_stesso(self):
+        self.assertEqual(c.tempo_dichiarato("### Tempo: 45 min\n\naltro"), "45 min")
+
+    def test_titolo_senza_testo_o_segnaposto_non_vale(self):
+        self.assertIsNone(c.tempo_dichiarato("## Tempo\n\n## Altro\ncirca 3 ore"))
+        self.assertIsNone(c.tempo_dichiarato(f"## Tempo\n{c.SEGNAPOSTO}"))
+
+    def test_titolo_che_non_riguarda_il_tempo(self):
+        self.assertIsNone(c.tempo_dichiarato("## Temporizzazione\n3 ore"))
+        self.assertIsNone(c.tempo_dichiarato("## Risultato\nTempo: 3 ore, ma non è un titolo"))
+
 
 class Prova(unittest.TestCase):
     def test_immagine(self):
