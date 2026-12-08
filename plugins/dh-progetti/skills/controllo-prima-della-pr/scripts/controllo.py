@@ -27,7 +27,7 @@ import time
 from collections import namedtuple
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import configurazione  # noqa: E402
 
@@ -35,8 +35,7 @@ Esito = namedtuple("Esito", "nome ok codice secondi uscita")
 
 INCORPORATI = ("branch", "modifiche", "piano")
 TIMEOUT_PREDEFINITO = 600
-SCRIPT_ATTIVITA = (Path(__file__).resolve().parents[2] / "skills" / "documentazione-attivita"
-                   / "scripts" / "attivita.py")
+SCRIPT_ATTIVITA = (Path(__file__).resolve().parents[2] / "documentazione-attivita" / "scripts" / "attivita.py")
 
 
 # --- parti pure -------------------------------------------------------------------------------------------

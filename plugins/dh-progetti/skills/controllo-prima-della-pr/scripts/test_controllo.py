@@ -7,9 +7,13 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import controllo as c  # noqa: E402
+
+
+class TestPercorsi(unittest.TestCase):
+    def test_script_del_piano_esiste(self):
+        self.assertTrue(c.SCRIPT_ATTIVITA.is_file(), c.SCRIPT_ATTIVITA)
 
 
 class TestCorrisponde(unittest.TestCase):
