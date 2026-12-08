@@ -35,14 +35,17 @@ candidato. La macchina fa i passi uguali per ogni video; il giudizio sulle scene
    con i minuti; correggere il testo o il copione spetta a chi conosce la ricerca.
 4. **Gli originali non si toccano.** Video, voci e immagini si leggono soltanto; le uscite vanno in una
    cartella di lavoro scelta dall'utente (di norma fuori da Git, se i media pesano).
-5. **Nessun upscaling e nessuna immagine generata.** La conversione resta alla risoluzione nativa;
+5. **Nessun montaggio come candidato.** Se le conversioni dei capitoli stanno nelle cartelle dei candidati, vanno
+   escluse con la chiave comune `escludi` (schemi di nome come `corredo-*.mp4`): le scene si abbinano a fonti
+   primarie, non ai montaggi degli altri capitoli.
+6. **Nessun upscaling e nessuna immagine generata.** La conversione resta alla risoluzione nativa;
    l'AI trascrive e propone, non inventa immagini né voci.
-6. **Glossario e sostituzioni si dichiarano.** Le parole suggerite a Whisper (nomi propri, toponimi) sono
+7. **Glossario e sostituzioni si dichiarano.** Le parole suggerite a Whisper (nomi propri, toponimi) sono
    scritte nella configurazione e nell'intestazione della trascrizione. Se il glossario non basta («Vilasor»
    per «Villasor»), le `sostituzioni` della configurazione correggono dopo la trascrizione, a parole
    intere: ogni coppia è annotata con il numero di occorrenze nel Markdown, nel WebVTT e nel rapporto, e
    la trascrizione resta automatica e non verificata.
-7. Testi per l'utente in italiano corretto, con gli accenti. Niente credenziali: la skill non ne usa.
+8. Testi per l'utente in italiano corretto, con gli accenti. Niente credenziali: la skill non ne usa.
 
 ## Domande all'avvio
 

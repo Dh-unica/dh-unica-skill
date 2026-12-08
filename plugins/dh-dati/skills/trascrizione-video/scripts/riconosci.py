@@ -49,6 +49,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+import configurazione  # stessa cartella: configurazione.escluso()
+
 Image.MAX_IMAGE_PIXELS = None
 
 # l'indice delle impronte sta nel modulo condiviso del plugin (scripts/ accanto a skills/)
@@ -303,7 +305,7 @@ def main() -> None:
     cache.mkdir(parents=True, exist_ok=True)
     indice = costruisci_indice(a.immagini, a.vc, a.passo, a.min_byte, cache)
     indice = [e for e in indice
-              if Path(e["file"] if e["tipo"] == "video" else e["chiave"]).name not in a.escludi]
+              if not configurazione.escluso(e["file"] if e["tipo"] == "video" else e["chiave"], a.escludi)]
     print(f"{len(indice)} candidati in indice", file=sys.stderr)
     cues = leggi_vtt(a.vtt)
     segn, tipi = leggi_mappa_fonti(a.mappa_fonti)

@@ -532,3 +532,34 @@ def test_configurazione_sostituzioni_non_valide(tmp_path):
         p = scrivi_cfg(tmp_path, {"sostituzioni": brutte, "capitoli": [{"id": "c1", "video": "a.mp4"}]})
         with pytest.raises(configurazione.ErroreConfigurazione, match="sostituzioni"):
             configurazione.leggi(p)
+
+
+# ---------------------------------------------------------------- escludi globale e schemi di nome
+
+def test_escludi_globale_si_somma_a_quello_del_capitolo(tmp_path):
+    p = scrivi_cfg(tmp_path, {"escludi": ["corredo-*.mp4"],
+                              "capitoli": [{"id": "c1", "video": "v/c1.mpg", "escludi": ["c1.mpg"]},
+                                           {"id": "c2", "video": "v/c2.mpg"}]})
+    cfg = configurazione.leggi(p)
+    assert cfg["capitoli"][0]["escludi"] == ["corredo-*.mp4", "c1.mpg"]
+    assert cfg["capitoli"][1]["escludi"] == ["corredo-*.mp4"]
+
+
+def test_escludi_globale_assente_vale_lista_vuota(tmp_path):
+    p = scrivi_cfg(tmp_path, {"capitoli": [{"id": "c1", "video": "v/c1.mpg"}]})
+    assert configurazione.leggi(p)["capitoli"][0]["escludi"] == []
+
+
+def test_escluso_con_schemi_e_nomi_esatti():
+    schemi = ["[0-9][0-9]-*.mp4", "corredo-*.mp4", "04.mp4"]
+    assert configurazione.escluso("/x/site/media/video/03-eta-spagnola.mp4", schemi)
+    assert configurazione.escluso("corredo-12-abolizione-feudalesimo.mp4", schemi)
+    assert configurazione.escluso("04.mp4", schemi)
+    assert not configurazione.escluso("avidemux-carcere.mp4", schemi)
+    assert not configurazione.escluso("matrici-carcere-2.mp4", schemi)
+    assert not configurazione.escluso("104.mp4", schemi)
+
+
+def test_escluso_nome_senza_caratteri_speciali_resta_uguaglianza():
+    assert configurazione.escluso("a.jpg", ["a.jpg"]) and not configurazione.escluso("ba.jpg", ["a.jpg"])
+    assert not configurazione.escluso("a.jpg", [])
