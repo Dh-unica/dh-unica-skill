@@ -74,6 +74,7 @@ spettano a te, esegue, verifica e ti riporta l'esito.
 | `dh-siti` | `/dh-siti:ricognizione-minisito` | Analizza un minisito di progetto e prepara il piano di migrazione | sola lettura |
 | `dh-siti` | `/dh-siti:migrazione-minisito` | Migra un minisito di progetto nel portale `{ambito}.dh.unica.it` | produzione |
 | `dh-strumenti` | `/dh-strumenti:crea-skill` | Crea una nuova skill secondo lo standard DH | bozze |
+| `dh-dati` | `/dh-dati:ingresso-fonti` | Porta il materiale di una ricerca passata in fonti riusabili: catalogo con impronte e testi in Markdown da un manifesto | bozze |
 | `dh-dati` | `/dh-dati:trascrizione-video` | Da un capitolo video di una ricerca passata produce trascrizione, sottotitoli e scene riconosciute, pronte per la verifica di una persona | bozze |
 <!-- fine-catalogo -->
 

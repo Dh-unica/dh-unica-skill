@@ -13,6 +13,15 @@ non ricevono l'aggiornamento.
   serve, scrive un rapporto per video e un foglio di controllo HTML da firmare. `--tutti` lancia tutti i
   capitoli e riprende da dove si era fermato. Configurazione JSON per progetto; test sulle parti pure.
 
+## [1.1.0] - 2026-12-08
+
+### Aggiunto
+- Skill `ingresso-fonti`: porta il materiale di una ricerca passata in fonti riusabili. `catalogo.py`
+  (catalogo CSV con impronte SHA-256, durata e codec, idempotente, con `--controlla`) e
+  `converti_testi.py` (un Markdown per riga di un manifesto CSV, con intestazione YAML configurabile,
+  `--solo` e `--verifica`; testo mai corretto). Generalizzati dagli strumenti del progetto
+  *Villasor, dal DVD al web*.
+
 ## [1.0.0] - 2026-10-10
 
 ### Aggiunto
