@@ -4,7 +4,7 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
-## [1.3.0] - 2026-12-08
+## [1.4.0] - 2026-12-08
 
 ### Aggiunto
 - Skill `conversione-modelli-3d`: porta in serie i modelli 3D di una ricerca (COLLADA di SketchUp o glTF) a GLB
@@ -16,7 +16,45 @@ non ricevono l'aggiornamento.
   non indicato; `terzi_modelli.py` scrive il rapporto unico dei componenti di terzi (nome, segnali, istanze,
   posizione, licenza se nota: non le decide); `confronto_glb.py` confronta un GLB con l'inventario e due GLB tra
   loro (identici byte per byte, o uguali nel contenuto tranne `asset.extras`). Modelli di configurazione e di
-  manifesto in `assets/`. 43 test sulle parti senza Blender (issue Villasor #210).
+  manifesto in `assets/`. Un solo giro alla volta per cartella di lavoro (blocco `.serie.lock`); `esporta_env` per
+  le variabili dell'esportazione di un modello (es. esportazione senza istanze); il rapporto dei terzi avvisa
+  quando i prefissi da togliere corrispondono a componenti in uso ma la pipeline non ha tolto nulla (nodi senza
+  nome). 48 test sulle parti senza Blender (issue Villasor #210).
+
+## [1.3.2] - 2026-12-08
+
+### Corretto
+- `abbinamento-immagini`: `--media` con un percorso relativo (`--media .`) non fa più fallire `proponi` con
+  «is not in the subpath»: il percorso si risolve appena letto (issue #22).
+
+## [1.3.1] - 2026-12-08
+
+### Aggiunto
+- `trascrizione-video`: `sostituzioni` nella configurazione (comuni e per capitolo): coppie
+  «sbagliato»: «giusto» applicate dopo Whisper, a parole intere, per i nomi propri che il glossario non
+  basta a far scrivere bene. Ogni coppia è contata e annotata nell'intestazione del Markdown, nelle `NOTE`
+  del WebVTT e nel rapporto; la trascrizione resta «generato in automatico, non verificato» (issue #11).
+
+### Corretto
+- `trascrizione-video`: `capitolo.py --unisci` si ferma con un errore che elenca gli esiti ammessi
+  (conferma, corretto, nessuno) se una firma ne ha uno diverso, invece di ignorarla senza avviso; gli
+  errori delle firme escono con codice 2 e senza traccia dello stack (issue #11).
+
+### Documentato
+- Nel README: lo scarto sul taglio 7/8 del capitolo 04 (un movimento del modellino 3D, non la dissolvenza) e il tempo del passo
+  `scene` con e senza indice delle impronte (issue #11).
+
+## [1.3.0] - 2026-12-08
+
+### Aggiunto
+- Skill `abbinamento-immagini`: propone a quale documento e segnatura appartiene ogni foto (registro dei
+  documenti, cartella-fascicolo, doppioni per impronta, sequenza per ora di scatto), con punteggio e motivo
+  e `verificato=no`; `misura` (leave-one-out sui casi noti), pagina statica di conferma con la foto accanto
+  alla proposta e `unisci`, che si ferma con un errore, senza scrivere, se una conferma ha un esito non
+  ammesso, manca della firma o cita un documento sconosciuto (il difetto di `foglio.py --unisci`,
+  dh-unica-skill#11). Nessuna lettura del testo delle foto, nessun ritocco delle immagini.
+- Modulo condiviso `scripts/indice_immagini.py` (impronte dHash/pHash, ORB, cache): estratto da
+  `trascrizione-video/scripts/riconosci.py`, che lo importa e si comporta come prima.
 
 ## [1.2.1] - 2026-12-08
 

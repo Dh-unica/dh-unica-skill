@@ -9,6 +9,7 @@
 | `pubblicazione-dataset` | `/dh-dati:pubblicazione-dataset` | bozze |
 | `ingresso-fonti` | `/dh-dati:ingresso-fonti` | bozze |
 | `trascrizione-video` | `/dh-dati:trascrizione-video` | bozze |
+| `abbinamento-immagini` | `/dh-dati:abbinamento-immagini` | bozze |
 | `conversione-modelli-3d` | `/dh-dati:conversione-modelli-3d` | bozze |
 
 ## Cosa fa
@@ -30,6 +31,11 @@ produce con un solo comando la trascrizione e i sottotitoli, il confronto con il
 riprese che compaiono in ogni scena e un foglio di controllo da firmare. Sono bozze: finché una persona
 non firma, nulla è verificato.
 
+**`abbinamento-immagini`**: da centinaia di foto di documenti propone a quale documento e a quale segnatura
+appartiene ognuna, usando la cartella, il nome del file, l'ora di scatto e l'indice delle impronte delle
+immagini (somiglianze e doppioni), mai il testo letto dalla foto. Scrive un CSV con punteggio e motivo, una
+pagina statica con la foto accanto alla proposta da far firmare a una persona e l'unione delle firme, che si
+ferma con un errore se una conferma non è valida. Sono proposte: nulla è verificato senza una firma.
 **`conversione-modelli-3d`** porta i modelli 3D di una ricerca (di norma `.skp` di SketchUp, esportati in COLLADA) a
 GLB leggeri per il web, uno dopo l'altro: per ogni modello il GLB, un inventario CSV, due render a tratto di
 controllo e un rapporto con tempi e triangoli prima e dopo. Alla fine scrive un rapporto unico dei componenti di
@@ -54,6 +60,10 @@ pubblicazione la fai tu); basi dati con aggiornamenti continui e utenti autentic
 capitoli». **No:** call e riunioni (c'è la skill di trascrizione delle call), montaggio e ritaglio dei
 video, correzione del testo: il confronto elenca le differenze e non le risolve.
 
+**`abbinamento-immagini`.** **Sì:** «a quale documento appartengono queste foto?», «abbina le foto dei
+fascicoli alle segnature», «trova i doppioni», «fammi la pagina per far confermare gli abbinamenti», «quanto
+funziona l'abbinamento?». **No:** leggere o trascrivere il testo delle foto, ingrandire o ritoccare le riprese,
+abbinare i fotogrammi di un video (c'è `trascrizione-video`).
 **`conversione-modelli-3d`, sì:** «converti tutte le fasi del castello in GLB», «fammi il GLB del villaggio senza
 stanze», «quali componenti del 3D Warehouse ci sono nei modelli?», «il GLB del sito coincide con l'inventario?»,
 «rifai la fase 4 e dimmi se è uguale a quella consegnata». **No:** disegnare o correggere geometrie, decidere le
@@ -118,6 +128,13 @@ python3 <plugin>/skills/trascrizione-video/scripts/capitolo.py --config capitoli
 python3 <plugin>/skills/trascrizione-video/scripts/capitolo.py --config capitoli.jsonc --tutti
 ```
 
+Per `abbinamento-immagini`:
+
+> Abbina le foto dei documenti ai loro documenti e fammi la pagina per confermarli
+
+oppure `/dh-dati:abbinamento-immagini`. Da terminale: `abbina_immagini.py proponi|misura|pagina|unisci --config
+abbinamento.json` (con `uv run`, che porta le dipendenze). I valori del progetto (cartelle, fascicoli,
+registro dei documenti, soglie) stanno nella configurazione, mai negli script.
 Per `conversione-modelli-3d`:
 
 > Converti in GLB le tre fasi e i villaggi in `modelli/`, senza stanze, e dimmi quali componenti vengono dal 3D Warehouse
@@ -154,6 +171,8 @@ Per `trascrizione-video`:
 4. Dove scrivere le uscite e dove stanno i media.
 5. Se fare prima la prova a vuoto (`--elenco`).
 
+Per `abbinamento-immagini`: la configurazione (se manca), quali cartelle delle foto e quali sono fascicoli, il
+registro dei documenti con le segnature, quali sono i casi noti per la misura, dove scrivere le uscite.
 **`conversione-modelli-3d`:** dove sono i modelli e dove sta il progetto; quali modelli e in quale modalità (con o
 senza stanze); quale versione di un file se ce n'è più d'una; budget di peso per il mobile e area dell'edificio;
 prefissi dei componenti di terzi da togliere e licenze già verificate da una persona; se esiste un GLB
@@ -180,6 +199,9 @@ fotogrammi e miniature, `foglio-controllo.html`, versione con la sola voce, rapp
 fatto». Non tocca i file d'origine e non pubblica nulla. Le scene restano `verificato=no` finché una
 persona non firma.
 
+Per `abbinamento-immagini` (**Livello:** bozze): scrive solo nella cartella di uscita `proposte.csv`,
+`proposte-firmate.csv`, `misura.md`, `conferma.html`, le miniature ridotte e la cache delle impronte. Non tocca
+le foto d'origine, non le ingrandisce e non pubblica nulla.
 `conversione-modelli-3d` (**Livello:** bozze) scrive solo nella cartella di lavoro del manifesto, una
 sottocartella per modello: GLB, `inventario.csv`, render PNG, `rapporto.json`, `blender.log`; più `serie-rapporto.md`
 e `rapporto-terzi.md`. Non tocca i modelli d'origine, il sito e le fonti del progetto: il GLB si copia a mano dopo il
@@ -193,6 +215,7 @@ repository del progetto: si annullano con `git restore` o `git clean`, e i file 
 Per `trascrizione-video`: basta cancellare la cartella del capitolo (o la cartella di uscita): i file
 d'origine non vengono mai modificati. `--forza --passi trascrizione,scene` rifà solo quei passi.
 
+Per `abbinamento-immagini`: basta cancellare la cartella di uscita; le foto d'origine non vengono mai modificate.
 `conversione-modelli-3d`: basta cancellare la cartella di lavoro della serie; i modelli d'origine non vengono mai
 modificati.
 
@@ -235,6 +258,38 @@ online lo decide chi ha i diritti.
 - Il confronto con il copione è parola per parola, senza maiuscole e punteggiatura: scrive in cifre i numeri a
   lettere fino a venti (esclusi «uno», «una», «sei») e non riconosce sinonimi o grafie diverse.
 - Una GPU occupata da altri processi rallenta o ferma la trascrizione.
+- **Un taglio può cadere su un movimento dentro la scena, non sulla dissolvenza.** Sul capitolo 04 del
+  progetto di prova 9 tagli su 10 coincidono con la tabella del pilota; il settimo (diapositiva con la
+  pianta → ripresa della sala) cade a 01:12.20 invece di 01:13.00. Spiegato con i fotogrammi: la
+  diapositiva ha in alto a destra un modellino 3D animato per tutta la scena e il suo cambio di
+  inquadratura a 72,2 s dà il primo salto d'impronta (il campionamento a 1 s con la ricerca a 10 fotogrammi
+  al secondo lo trova); la vera dissolvenza (pianta che sfuma in bianco da 72,8 s circa, ripresa che esce dal
+  nero a 73,4 s) è vista da ffmpeg a 73,36 s, ma quel taglio viene assorbito perché dista meno di
+  `soglie.scena_minima` (1,5 s) dal primo. Il taglio del pilota (73,0 s, a metà della dissolvenza) è quello
+  giusto a occhio; lo scarto di 0,8 s non cambia il candidato della scena 8 (stesso file e stesso minuto). Non
+  dipende dalla soglia di ffmpeg né dal deinterlacciamento: sul video convertito in H.264 progressivo i tagli
+  sono gli stessi, e il codice del pilota rilanciato oggi dà 01:12.20 anche lui (l'01:13.00 della sua tabella
+  è quindi un ritocco a mano o l'esito di una versione precedente: non si può sapere, il file ha un solo
+  commit). Il codice non cambia: tra i gruppi di tagli vicini del capitolo, la regola «vale il primo» dà il
+  risultato del pilota in 4 su 5; una regola che dà 73,0 qui ne sposterebbe un'altra. Chi firma il foglio
+  sposta il taglio dove serve.
+
+- **Il tempo del passo `scene` dipende dall'indice delle impronte.** La prima esecuzione costruisce
+  l'indice di tutti i candidati (nel progetto di prova 12.402 immagini e fotogrammi, circa 180 video): sul
+  capitolo 04 (96 s di video, 22 thread) il passo ha preso 708 s, di cui circa 556 per l'indice. Con
+  l'indice già nella cache (`<uscita>/_indice/`, condivisa tra i capitoli) lo stesso passo prende 152 s
+  (il confronto di ogni scena con tutti i candidati): è il tempo di ogni capitolo successivo. Una prova che
+  si interrompe e riprende riusa il lavoro fatto, perciò il tempo di un'esecuzione ripresa non è quello di
+  una a freddo. Le misure sono state prese con la macchina carica da altri lavori (carico 25–30 su 22 core).
+
+Per `abbinamento-immagini`: [`uv`](https://docs.astral.sh/uv/), che al primo avvio scarica `numpy`, `Pillow`,
+`imagehash` e OpenCV; una configurazione JSON del progetto (modello in `skills/abbinamento-immagini/assets/`).
+Niente GPU.
+
+- `abbinamento-immagini`: le proposte vengono da cartella, nome, ora di scatto e impronte; non dicono nulla di
+  una foto senza etichette vicine né copie (il testo non si legge). Sul fondo di prova ritrovano le foto di
+  un fascicolo dalle foto scattate subito prima e dopo: dove i fascicoli si alternano o l'ora di scatto manca,
+  la proposta manca o è debole. La percentuale vale per il tipo di foto su cui è misurata (`misura.md`).
 
 - `conversione-modelli-3d` **semplifica** i modelli (colori piatti, mesh condivise ridotte all'8%, tetto alle facce): un
   villaggio con 1.441.400 triangoli ne ha 96.640 nel GLB. Il rapporto e i metadati del GLB dicono «semplificata»

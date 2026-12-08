@@ -1,0 +1,30 @@
+{
+  "_nota": "Modello di configurazione per la skill controllo-anteprima: copialo nella radice del progetto come controllo-anteprima.json e adatta le pagine. Le chiavi che cominciano con «_» sono commenti.",
+  "anteprima": "dist/anteprima",
+  "pagine": [
+    {"percorso": "index.html", "nome": "ingresso"},
+    "storie/*/",
+    {
+      "percorso": "mappa/",
+      "nome": "mappa",
+      "azioni": [{"clic": ".segnaposto", "forza": true}],
+      "pagina_intera": false,
+      "stati": [{"nome": "scheda-aperta", "azioni": [{"clic": ".segnaposto", "forza": true}]}]
+    }
+  ],
+  "viewport": {"desktop": [1440, 900], "mobile": [390, 844]},
+  "attesa_ms": 1500,
+  "testo_min_px": 18,
+  "axe_regole": ["color-contrast"],
+  "gravita": {"testo-piccolo": "avviso", "contrasto": "avviso", "misure": "avviso"},
+  "ignora": {"console": [], "url": ["\\.map$"]},
+  "misure": {
+    "modello": "\\d+,\\d+\\s*(?:[×x]\\s*\\d+,\\d+\\s*)*(?:m|cm|mm)\\b",
+    "flags": "i",
+    "senza": "circa|~",
+    "distanza": 40,
+    "messaggio": "misura con decimali senza «circa»",
+    "fonte": "regola del progetto"
+  },
+  "confronto": {"ignora_collegamenti": "#nota-\\d+$"}
+}
