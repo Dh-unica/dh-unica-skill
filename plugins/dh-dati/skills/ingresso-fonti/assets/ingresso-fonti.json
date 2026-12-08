@@ -1,0 +1,13 @@
+{
+  "manifesto": "raw/manifesto-testi.csv",
+  "origine": ".",
+  "uscita": "raw/testi",
+  "campi": ["id", "titolo", "data", "data_incerta", "segnatura", "istituto", "lingua", "forma",
+            "capitolo", "fonte_file", "fonte_sha256", "conversione", "parole", "note",
+            "prodotto_da", "verifica"],
+  "obbligatori": ["id", "titolo", "fonte_file", "fonte_sha256", "conversione", "parole",
+                  "prodotto_da", "verifica"],
+  "prodotto_da": "persona (testo della ricerca; convertito da programma, senza interpretazione)",
+  "verifica": "non verificato",
+  "conversione_chi": "assistente AI (modello da dichiarare)"
+}

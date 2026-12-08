@@ -50,10 +50,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import commenti  # noqa: E402
-import configurazione  # noqa: E402
+import config_progetto as configurazione  # noqa: E402
 import github  # noqa: E402
 import piano  # noqa: E402
-import stato  # noqa: E402
+import stato_progetto as stato  # noqa: E402
 
 
 def carica_configurazione(richiedi_progetto=True):

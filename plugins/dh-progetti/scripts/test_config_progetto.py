@@ -1,4 +1,4 @@
-"""Test di configurazione.py (solo funzioni pure e file temporanei)."""
+"""Test di config_progetto.py (solo funzioni pure e file temporanei)."""
 
 import json
 import sys
@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import configurazione  # noqa: E402
+import config_progetto as configurazione  # noqa: E402
 
 CAMPI = {"fields": [
     {"name": "Title", "type": "ProjectV2Field"},

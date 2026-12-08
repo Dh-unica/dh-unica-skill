@@ -29,7 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
-import configurazione  # noqa: E402
+import config_progetto as configurazione  # noqa: E402
 
 Esito = namedtuple("Esito", "nome ok codice secondi uscita")
 

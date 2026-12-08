@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "scripts"))
 
 import github  # noqa: E402
 import piano as a  # noqa: E402
-import stato as s  # noqa: E402
+import stato_progetto as s  # noqa: E402
 
 # PLAN.md volutamente sbagliato: ogni compito porta un errore diverso.
 PIANO_SBAGLIATO = """# Prova
