@@ -33,6 +33,25 @@ e le didascalie. Se una mesh condivisa pesante è importante per la lettura del 
 aumenta `quota_condivise` o alza la soglia e misura il peso: il budget per il mobile è una proposta (GLB sotto 3 MB,
 al massimo 150.000 triangoli), non una regola.
 
+## Istanze condivise e componenti ridimensionati
+
+Se SketchUp esporta con le istanze condivise (`preserve_instancing`, il predefinito dello script Ruby del progetto di
+origine), Blender importa un oggetto per istanza ma può comporre male le trasformazioni annidate quando un componente
+è stato ridimensionato dentro un altro: nel caso provato (un villaggio modellato in scala ridotta) le case a graticcio,
+istanze di un componente grande ridotto al 2-5%, restavano puntini di 4 cm in un modello di 1,2 m, mentre la fase di un
+castello senza ridimensionamenti si importava giusta. La cura provata: esportare la geometria **senza istanze**
+(`SKP_ISTANZE=0` nello script di esportazione), che dà un COLLADA più pesante (54 MB invece di 6 MB per il villaggio provato) ma con le
+coordinate già composte. Si riconosce il caso dal render di controllo: confrontalo sempre con un fotogramma del
+render originale. Un modello molto grande (1,4 milioni di triangoli) può non finire l'esportazione senza istanze
+nel tempo massimo dello script.
+
+## Modelli in scala ridotta
+
+I modelli possono essere costruiti a una scala che non è quella reale (i villaggi provati misurano 1-2 m): l'ingombro
+in metri dell'inventario non è una misura. Il parametro `saldatura_m` (distanza sotto cui i vertici doppi si fondono) è
+assoluto: con 1 mm in un modello di 1,2 m sparisce la geometria sottile, e va ridotto (0,2 mm nei villaggi provati).
+Il rapporto non lo sa dire da solo: lo vedono il numero di triangoli dopo la saldatura e il render.
+
 ## Il nord
 
 Il COLLADA di SketchUp non porta l'orientamento rispetto al nord (nei file provati la parola non compare). Il campo

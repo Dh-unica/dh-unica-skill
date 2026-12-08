@@ -1,5 +1,5 @@
 {
-  "_nota": "Manifesto della serie: copialo nella radice del progetto e adattalo. Percorsi relativi alla radice del progetto (`--radice`) e, per sorgenti, alberi, riferimenti e uscite, a `--radice-lavoro` (di norma la stessa). `{skill}` è la cartella della skill.",
+  "_nota": "Manifesto della serie: copialo nella radice del progetto e adattalo. Percorsi relativi alla radice del progetto (`--radice`) e, per sorgenti, alberi, riferimenti e uscite, a `--radice-lavoro` (di norma la stessa). `{skill}` è la cartella della skill. `esporta_env`: variabili d'ambiente per lo script `esporta` di un modello (es. SKP_ISTANZE=0, esportazione senza istanze condivise).",
   "cartella_lavoro": "lavoro/serie",
   "blender": "blender",
   "script": {
@@ -49,7 +49,10 @@
       "config": "tools/3d/fasi/villaggio-1.json",
       "sorgente": "lavoro/out/villaggio1.dae",
       "albero": "lavoro/out/villaggio1_albero.json",
-      "skp": "modelli/VILLAGGIO 1.skp"
+      "skp": "modelli/VILLAGGIO 1.skp",
+      "esporta_env": {
+        "SKP_ISTANZE": "0"
+      }
     }
   ]
 }

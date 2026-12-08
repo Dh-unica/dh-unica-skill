@@ -257,6 +257,25 @@ def test_pipeline_cosa_toglie():
     assert p["eseguita"] and p["oggetti_tolti"] == 2 and p["triangoli_tolti"] == 15 and p["centri_m"][0] == [1, 2, 3]
 
 
+def test_avviso_se_i_terzi_in_uso_non_sono_stati_tolti():
+    sosp = terzi.analizza_albero(ALBERO, {"nomi": ["Barrel", "splitLog"]})["sospetti"]
+    nulla = {"eseguita": True, "prefissi": ["Barrel", "splitLog"], "oggetti_tolti": 0}
+    a = terzi.avvisi_di_rimozione(sosp, nulla)
+    assert len(a) == 1 and "Barrel#2" in a[0] and "splitLog2" in a[0] and "RESTANO" in a[0]
+    assert terzi.avvisi_di_rimozione(sosp, {**nulla, "oggetti_tolti": 3}) == []
+    assert terzi.avvisi_di_rimozione(sosp, {"eseguita": False}) == []
+    assert terzi.avvisi_di_rimozione(sosp, {**nulla, "prefissi": []}) == []
+    assert terzi.avvisi_di_rimozione(sosp, {**nulla, "prefissi": ["Zzz"]}) == []
+
+
+def test_avviso_compare_nel_rapporto_markdown():
+    rap = {"terzi": {"prefissi_cercati": ["Barrel"], "nodi_nel_dae": {}, "oggetti_tolti": []}}
+    r = terzi.rapporto_unico([{"id": "v1", "tipo": "villaggio", "albero": ALBERO, "rapporto": rap}], CRITERI)
+    assert r["modelli"][0]["avvisi"]
+    t = terzi.rapporto_markdown(r)
+    assert "## Avvisi" in t and "**v1**" in t and "RESTANO nel GLB" in t
+
+
 def test_rapporto_unico_unisce_per_componente():
     modelli = [{"id": "fase-4", "tipo": "fase", "albero": ALBERO, "rapporto": None},
                {"id": "villaggio-1", "tipo": "villaggio", "albero": {"definizioni": [{"nome": "Barrel#2", "istanze": 1, "descrizione": "A wooden barrel"}]}, "rapporto": None},
@@ -328,6 +347,16 @@ def test_comando_blender_scrive_solo_nella_cartella_di_uscita():
 def test_comando_blender_senza_stanze_usa_lo_script_della_skill():
     cmd = serie.comando_blender(MAN, MAN["modelli"][1], "/proj", "/media", Path("/u"))
     assert cmd[3] == str(serie.SKILL / "scripts" / "converti_modello.py")
+
+
+def test_comando_esportazione_con_variabili_del_modello():
+    man = {**MAN, "esporta": "tools/esporta.sh"}
+    m = {"id": "v", "sorgente": "out-piatti/v1.dae", "skp": "modelli/VILLAGGIO 1.skp", "esporta_env": {"SKP_ISTANZE": 0}}
+    cmd, env = serie.comando_esportazione(man, m, "/proj", "/media")
+    assert cmd == ["/proj/tools/esporta.sh", "/media/modelli/VILLAGGIO 1.skp", "/media/out-piatti", "v1"]
+    assert env["SKP_ISTANZE"] == "0" and "PATH" in env
+    _, env2 = serie.comando_esportazione(man, {**m, "esporta_env": {}}, "/proj", "/media")
+    assert "SKP_ISTANZE" not in env2 or env2["SKP_ISTANZE"] != "0"
 
 
 def test_riga_semplificazione():

@@ -98,6 +98,19 @@ def cosa_toglie_la_pipeline(rapporto: dict | None) -> dict:
             "centri_m": [o.get("centro_m") for o in tolti[:5]]}
 
 
+def avvisi_di_rimozione(sospetti: list[dict], pipeline: dict) -> list[str]:
+    """Avvisi quando i prefissi di `terzi` corrispondono a definizioni in uso ma la pipeline non ha tolto nulla:
+    succede se il COLLADA è esportato senza istanze condivise (i nodi non hanno più il nome) e i componenti restano nel GLB."""
+    if not pipeline.get("eseguita") or pipeline.get("oggetti_tolti", 0) > 0 or not pipeline.get("prefissi"):
+        return []
+    attesi = sorted({s["definizione"] for s in sospetti if s["istanze"] > 0
+                     and any(s["definizione"].lower().startswith(p.lower()) for p in pipeline["prefissi"])})
+    if not attesi:
+        return []
+    return [f"i prefissi di `terzi` corrispondono a definizioni in uso ({', '.join(attesi)}) ma la pipeline non ha tolto "
+            "nulla: nel COLLADA i nodi non hanno nome (esportazione senza istanze?), quindi questi componenti RESTANO nel GLB"]
+
+
 def rapporto_unico(modelli: list[dict], criteri: dict, licenze: dict | None = None) -> dict:
     """`modelli`: lista di {id, tipo, albero (dict o None), rapporto (dict o None)}. Ritorna per modello i sospetti e,
     in `componenti`, l'unione per nome di definizione con i modelli in cui compare."""
@@ -110,6 +123,7 @@ def rapporto_unico(modelli: list[dict], criteri: dict, licenze: dict | None = No
         a = analizza_albero(m["albero"], criteri, licenze)
         a.update({"id": m["id"], "tipo": m.get("tipo", ""), "albero": True,
                   "pipeline": cosa_toglie_la_pipeline(m.get("rapporto"))})
+        a["avvisi"] = avvisi_di_rimozione(a["sospetti"], a["pipeline"])
         per_modello.append(a)
         for s in a["sospetti"]:
             c = componenti.setdefault(s["definizione"], {"definizione": s["definizione"], "motivi": [], "licenza": s["licenza"],
@@ -148,6 +162,9 @@ def rapporto_markdown(r: dict) -> str:
         else:
             righe.append([m["id"], m["tipo"], "albero assente", "", "", tolto])
     L += _tabella(righe, ["Modello", "Tipo", "Definizioni", "Non usate", "Sospetti", "Tolto dalla pipeline"])
+    avvisi = [(m["id"], a) for m in r["modelli"] for a in m.get("avvisi", [])]
+    if avvisi:
+        L += ["", "## Avvisi", ""] + [f"- **{i}**: {a}." for i, a in avvisi]
     for m in r["modelli"]:
         if not m["albero"] or not m["sospetti"]:
             continue

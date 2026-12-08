@@ -107,6 +107,14 @@ def comando_blender(man: dict, m: dict, radice, radice_lavoro, uscita: Path) -> 
     return cmd + [str(percorso(radice, a) if str(a).startswith("{skill}") else a) for a in m.get("argomenti", [])]
 
 
+def comando_esportazione(man: dict, m: dict, radice, radice_lavoro) -> tuple[list[str], dict]:
+    """Comando e variabili d'ambiente per esportare il .skp di un modello in COLLADA (script `esporta` del manifesto,
+    con le variabili `esporta_env` del modello). La cartella d'uscita è quella del .dae atteso."""
+    src = percorso(radice_lavoro, m["sorgente"])
+    cmd = [str(percorso(radice, man["esporta"])), str(percorso(radice_lavoro, m["skp"])), str(src.parent), src.stem]
+    return cmd, {**os.environ, **{k: str(v) for k, v in m.get("esporta_env", {}).items()}}
+
+
 def riga_semplificazione(rapporto: dict | None) -> str:
     """«semplificata» con i triangoli prima e dopo, quando la pipeline ha decimato o tolto oggetti (revisione 87, I4)."""
     if not rapporto:
@@ -250,7 +258,8 @@ def main(argv: list[str] | None = None) -> int:
         uscita.mkdir(parents=True, exist_ok=True)
         src = percorso(rl, m["sorgente"])
         if not src.is_file() and a.esporta and m.get("skp") and man.get("esporta"):
-            subprocess.run([str(percorso(radice, man["esporta"])), str(percorso(rl, m["skp"])), str(src.parent), src.stem], check=False)
+            cmd_e, env_e = comando_esportazione(man, m, radice, rl)
+            subprocess.run(cmd_e, env=env_e, check=False)
         voce = {"id": m["id"], "modalita": m["modalita"], "comando": " ".join(cmd)}
         if not src.is_file():
             voce.update(esito="sorgente assente")

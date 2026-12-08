@@ -237,10 +237,12 @@ online lo decide chi ha i diritti.
 - Una GPU occupata da altri processi rallenta o ferma la trascrizione.
 
 - `conversione-modelli-3d` **semplifica** i modelli (colori piatti, mesh condivise ridotte all'8%, tetto alle facce): un
-  villaggio con 281.446 triangoli può scendere a meno di 17.000. Il rapporto e i metadati del GLB dicono «semplificata»
+  villaggio con 1.441.400 triangoli ne ha 96.640 nel GLB. Il rapporto e i metadati del GLB dicono «semplificata»
   con i triangoli prima e dopo; le texture non si portano. Gli oggetti sparsi fuori dall'edificio si tolgono solo se la
   configurazione ha un'area misurata.
 - Il COLLADA di SketchUp non porta il nord: i metadati del GLB lo dichiarano «non indicato nel modello».
+- Un COLLADA esportato **senza istanze condivise** (serve quando Blender compone male i componenti annidati) non ha più i nomi
+  dei nodi: i componenti di terzi non si tolgono per nome e il rapporto lo scrive in un avviso.
 - Il rapporto dei terzi cerca **segnali** (nome, scrittura non latina, descrizione), non prove; non verifica le licenze in
   rete e non riconosce componenti con nome e descrizione generici.
 - La modalità «con stanze» (volumi e livelli) è la pipeline del progetto: la serie la lancia ma non la fornisce.
