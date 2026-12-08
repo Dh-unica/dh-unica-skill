@@ -83,6 +83,7 @@ class VoceGlossario:
     gravita: str = "avviso"
     fonte: str = ""
     gruppo: str = "glossario"
+    distanza: int = 150     # la spiegazione deve stare entro questi caratteri da un'occorrenza del termine
 
     @staticmethod
     def da_dizionario(d: dict) -> "VoceGlossario":
@@ -95,7 +96,8 @@ class VoceGlossario:
             raise ValueError(f"voce di glossario «{d['termine']}»: espressione non valida ({errore})") from errore
         nome = d.get("nome") or re.sub(r"\\b|[\\()?:|]", "", d["termine"]).strip() or d["termine"]
         return VoceGlossario(termine, spiegazione, d.get("messaggio", f"«{nome}» va spiegato al pubblico"),
-                             nome, d.get("gravita", "avviso"), d.get("fonte", ""), d.get("gruppo", "glossario"))
+                             nome, d.get("gravita", "avviso"), d.get("fonte", ""), d.get("gruppo", "glossario"),
+                             int(d.get("distanza", 150)))
 
 
 def _flags(sigle: str) -> int:
@@ -212,8 +214,9 @@ def controlla_testo(testo: str, tipo: str, regole: list[Regola], glossario: list
             viste.add(riga)
             trovati.append(Rilievo(nome_file, riga, r.id, r.gravita, r.messaggio, r.fonte, m.group(0)))
     for g in glossario:
-        m = g.termine.search(visibile)
-        if m and not g.spiegazione.search(visibile):
+        occorrenze = list(g.termine.finditer(visibile))
+        if occorrenze and not any(g.spiegazione.search(_finestra(visibile, m, g.distanza)) for m in occorrenze):
+            m = occorrenze[0]
             trovati.append(Rilievo(nome_file, _riga(visibile, m.start()), f"glossario:{g.nome}", g.gravita,
                                    g.messaggio, g.fonte, m.group(0)))
     return sorted(trovati, key=lambda x: (x.riga, x.regola))

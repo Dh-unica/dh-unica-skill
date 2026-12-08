@@ -102,7 +102,7 @@ progetto: la skill non ha parole sue.
 |---|---|
 | `insiemi[]` | `nome`, `file` (glob, `**` ammesso), `escludi` (glob), `gruppi` (quali gruppi di regole valgono per quei file; senza `gruppi` valgono tutti) |
 | `regole[]` | `id`, `gruppo` (per esempio `lessico`, `gergo`), `modello` (espressione regolare), `flags` (`i`, `m`, `s`), `messaggio`, `gravita` (`avviso` o `errore`, default `avviso`), `fonte` (da dove viene la regola), `citazioni` (`true` per cercare anche dentro «…», “…” e codice; il default li salta), `vicino` (seconda espressione che deve stare entro `distanza` caratteri), `senza` (la regola scatta solo se questa espressione **non** sta entro `distanza`), `tranne` (eccezione: se sta entro `distanza`, la regola non scatta), `distanza` (default 40), `tipi` (`html`, `js`, `md`; vuoto = tutti) |
-| `glossario[]` | `termine` (espressione), `spiegazione` (espressione che, nello stesso file, dimostra che il termine è spiegato), `messaggio`, `gravita`, `fonte` |
+| `glossario[]` | `termine` (espressione), `spiegazione` (espressione che dimostra che il termine è spiegato: deve stare entro `distanza` caratteri, default 150, da almeno un'occorrenza del termine), `distanza`, `messaggio`, `gravita`, `fonte` |
 
 Che cosa si legge: in HTML il testo tra i tag più `alt`, `title`, `aria-label`, `data-titolo` e
 `data-lettura`, senza script, stili e commenti; in JS le stringhe che contengono almeno due parole, senza
@@ -127,7 +127,7 @@ licenza MIT del repository: si usano solo per materiali del DH.
 
 - `controllo-testi`: le regole sono espressioni regolari su una riga di testo visibile (o su una finestra di
   caratteri): non capiscono il senso della frase, quindi segnalano e non giudicano. Il glossario controlla
-  la spiegazione per file, non per slide. Le stringhe di JS sono riconosciute da un'analisi semplice: una
+  la spiegazione vicino al termine, non per slide. Le stringhe di JS sono riconosciute da un'analisi semplice: una
   stringa con una sola parola non si controlla.
 - Solo i 9 layout del catalogo: contenuti molto diversi vanno spezzati o adattati. Le microapp
   (animazioni e interazioni dentro una slide) si fanno a mano, solo su richiesta.

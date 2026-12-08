@@ -166,6 +166,16 @@ class TestGlossario(unittest.TestCase):
         g = ct.VoceGlossario.da_dizionario(self.VOCE)
         self.assertEqual(rilievi("glTF, un formato 3D per il web", glossario=[g]), [])
 
+    def test_spiegazione_lontana_dal_termine_non_conta(self):
+        g = ct.VoceGlossario.da_dizionario(dict(self.VOCE, distanza=30))
+        testo = "Il modello è in glTF." + " Altre cose." * 10 + " Un formato 3D per il web."
+        self.assertEqual(len(rilievi(testo, glossario=[g])), 1)
+
+    def test_basta_una_occorrenza_spiegata(self):
+        g = ct.VoceGlossario.da_dizionario(dict(self.VOCE, distanza=30))
+        testo = "Il modello è in glTF." + " Altre cose." * 10 + " Il glTF è un formato 3D."
+        self.assertEqual(rilievi(testo, glossario=[g]), [])
+
     def test_termine_assente(self):
         g = ct.VoceGlossario.da_dizionario(self.VOCE)
         self.assertEqual(rilievi("niente", glossario=[g]), [])
