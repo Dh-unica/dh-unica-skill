@@ -43,3 +43,19 @@ def test_non_sovrascrive_skill_esistente(market):
 def test_nomi_non_conformi_rifiutati(market, kw):
     with pytest.raises(SystemExit):
         run(market, **kw)
+
+
+@pytest.mark.parametrize("testo, atteso", [
+    ("Aggiorna la mappa, tiene PLAN.md allineato. Poi altro.", "Aggiorna la mappa, tiene PLAN.md allineato"),
+    ("Pubblica un dataset. Bene.", "Pubblica un dataset"),
+    ("Una sola frase senza punto finale", "Una sola frase senza punto finale"),
+    ("Una frase con punto finale.", "Una frase con punto finale"),
+    ("Legge file.csv e scrive report.html", "Legge file.csv e scrive report.html"),
+])
+def test_prima_frase(testo, atteso):
+    assert scaffold.prima_frase(testo) == atteso
+
+
+def test_catalogo_non_taglia_nome_file(market):
+    assert run(market, skill_descrizione="Segna screenshot, tiene PLAN.md allineato. Altro.") == 0
+    assert "tiene PLAN.md allineato |" in (market / "README.md").read_text()

@@ -1,6 +1,6 @@
 {
   "name": "dh-strumenti",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Strumenti per chi crea skill al DH UNICA: creazione guidata di nuove skill secondo lo standard del marketplace dh-unica-skill, con modelli e controlli automatici.",
   "author": {
     "name": "Centro DH UNICA",
