@@ -76,6 +76,8 @@ spettano a te, esegue, verifica e ti riporta l'esito.
 | `dh-strumenti` | `/dh-strumenti:crea-skill` | Crea una nuova skill secondo lo standard DH | bozze |
 | `dh-dati` | `/dh-dati:ingresso-fonti` | Porta il materiale di una ricerca passata in fonti riusabili: catalogo con impronte e testi in Markdown da un manifesto | bozze |
 | `dh-dati` | `/dh-dati:trascrizione-video` | Da un capitolo video di una ricerca passata produce trascrizione, sottotitoli e scene riconosciute, pronte per la verifica di una persona | bozze |
+| `dh-progetti` | `/dh-progetti:documentazione-attivita` | Racconta le attività nelle issue di GitHub con commenti firmati e screenshot, tiene PLAN.md allineato alle issue e controlla che il lavoro sia documentato | produzione |
+| `dh-progetti` | `/dh-progetti:controllo-prima-della-pr` | Lancia i controlli del progetto prima di aprire una pull request | sola lettura |
 <!-- fine-catalogo -->
 
 **Livello** dice cosa può modificare una skill:
