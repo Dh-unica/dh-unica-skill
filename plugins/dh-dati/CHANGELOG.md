@@ -4,6 +4,12 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.2.1] - 2026-12-08
+
+### Corretto
+- `ingresso-fonti`: `catalogo.py --controlla` non chiede più `--selezione` (i percorsi si leggono dal CSV);
+  la SKILL.md mostra il comando completo del controllo (issue #12).
+
 ## [1.2.0] - 2026-12-08
 
 ### Aggiunto
