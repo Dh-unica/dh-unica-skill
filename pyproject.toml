@@ -1,2 +1,2 @@
 [tool.pytest.ini_options]
-testpaths = ["tests", "plugins/dh-progetti"]
+testpaths = ["tests", "plugins/dh-progetti", "plugins/dh-comunicazione"]

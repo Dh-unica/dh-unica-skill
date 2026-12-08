@@ -1,10 +1,11 @@
 # dh-comunicazione
 
-> Comunicazione del DH: materiali nello stile grafico ufficiale DH UNICA, a partire dalle presentazioni.
+> Comunicazione del DH: materiali nello stile grafico ufficiale DH UNICA, a partire dalle presentazioni, e controllo dei testi che le accompagnano.
 
 | Skill | Comando | Livello |
 |---|---|---|
 | `creazione-slide` | `/dh-comunicazione:creazione-slide` | bozze |
+| `controllo-testi` | `/dh-comunicazione:controllo-testi` | sola lettura |
 
 ## Cosa fa
 
@@ -17,11 +18,21 @@ e promotori in copertina, nessun riferimento interno, cifre spiegate con laborat
 
 ## Quando usarla
 
+**`creazione-slide`**
+
 **Sì:** «prepara le slide DH per il seminario di giovedì», «rifai questa presentazione .pptx in stile
 DH UNICA», «fammi un deck sul progetto X per la riunione del Centro».
 
 **No:** presentazioni di altri enti o con altri marchi; documenti che non sono slide (relazioni,
 locandine).
+
+**`controllo-testi`**
+
+**Sì:** «controlla i testi del sito prima della consegna», «c'è gergo sullo schermo delle slide?»,
+«lancia il controllo del lessico sui documenti per gli autori».
+
+**No:** riscrivere i testi, correggere la grammatica, controllare che le citazioni puntino alla riga giusta
+di una fonte (è un controllo del progetto, che conosce le sue fonti).
 
 ## Installazione
 
@@ -38,6 +49,8 @@ Aggiornamento: `/plugin marketplace update dh-unica-skill` (o aggiornamento auto
 - Per il PDF: Google Chrome/Chromium (da HTML) oppure `marp` (da Markdown).
 - Per ricreare un PDF esistente: `poppler-utils` (`pdftoppm`).
 
+`controllo-testi` richiede solo `python3` (libreria standard) e un file `controllo-testi.json` nel progetto.
+
 Non servono account né credenziali.
 
 ## Come si avvia
@@ -48,6 +61,16 @@ Scrivi a Claude, per esempio:
 
 oppure usa il comando `/dh-comunicazione:creazione-slide`.
 
+Per il controllo dei testi:
+
+> Controlla i testi del sito con le regole del progetto
+
+oppure `/dh-comunicazione:controllo-testi`. Da terminale, dalla radice del progetto:
+
+```bash
+python3 <plugin>/skills/controllo-testi/scripts/controllo_testi.py [--json] [--solo ID] [--avvisi-come-errori] [file …]
+```
+
 ## Domande che ti farà
 
 1. Punto di partenza: tema, materiali o presentazione esistente da ricreare.
@@ -57,12 +80,38 @@ oppure usa il comando `/dh-comunicazione:creazione-slide`.
 5. Promotori: chi promuove il progetto, il ruolo del DH e il file del logo.
 6. Pubblico esterno o riunione interna del Centro.
 
+Per `controllo-testi`: dove sta la configurazione, che cosa controllare (tutti gli insiemi o alcuni
+file) e se gli avvisi devono far fallire il controllo.
+
 ## Cosa modifica
 
 **Livello:** bozze
 
 Crea solo file locali nella cartella che indichi: il deck (YAML), la presentazione (HTML/Markdown/PDF) e
 una cartella `assets/` con stili e loghi. Non pubblica nulla.
+
+`controllo-testi` è di sola lettura: legge i file indicati dalla configurazione e stampa i rilievi. Non
+scrive niente, nemmeno la configurazione, se non la crei tu da `assets/controllo-testi.esempio.json`.
+
+### Configurazione di `controllo-testi`
+
+Un file JSON nella radice del progetto (`controllo-testi.json`, oppure `--config`). Le regole sono del
+progetto: la skill non ha parole sue.
+
+| Chiave | Contenuto |
+|---|---|
+| `insiemi[]` | `nome`, `file` (glob, `**` ammesso), `escludi` (glob), `gruppi` (quali gruppi di regole valgono per quei file; senza `gruppi` valgono tutti) |
+| `regole[]` | `id`, `gruppo` (per esempio `lessico`, `gergo`), `modello` (espressione regolare), `flags` (`i`, `m`, `s`), `messaggio`, `gravita` (`avviso` o `errore`, default `avviso`), `fonte` (da dove viene la regola), `citazioni` (`true` per cercare anche dentro «…», “…” e codice; il default li salta), `vicino` (seconda espressione che deve stare entro `distanza` caratteri), `senza` (la regola scatta solo se questa espressione **non** sta entro `distanza`), `distanza` (default 40), `tipi` (`html`, `js`, `md`; vuoto = tutti) |
+| `glossario[]` | `termine` (espressione), `spiegazione` (espressione che, nello stesso file, dimostra che il termine è spiegato), `messaggio`, `gravita`, `fonte` |
+
+Che cosa si legge: in HTML il testo tra i tag più `alt`, `title`, `aria-label`, `data-titolo` e
+`data-lettura`, senza script, stili e commenti; in JS le stringhe che contengono almeno due parole, senza
+commenti; in Markdown il testo senza blocchi di codice, commenti, frontespizio YAML e destinazioni dei
+link. Le righe riportate sono quelle del file originale.
+
+Uscita: `file:riga: gravità regola: messaggio (fonte)`, o JSON con `--json` (campi `file`, `riga`,
+`regola`, `gravita`, `messaggio`, `fonte`, `estratto`). Codice d'uscita 0 se non ci sono errori, 1 se ce
+n'è almeno uno (con `--avvisi-come-errori` anche per gli avvisi), 2 se la configurazione non è valida.
 
 ## Come tornare indietro
 
@@ -76,6 +125,10 @@ licenza MIT del repository: si usano solo per materiali del DH.
 
 ## Limiti noti
 
+- `controllo-testi`: le regole sono espressioni regolari su una riga di testo visibile (o su una finestra di
+  caratteri): non capiscono il senso della frase, quindi segnalano e non giudicano. Il glossario controlla
+  la spiegazione per file, non per slide. Le stringhe di JS sono riconosciute da un'analisi semplice: una
+  stringa con una sola parola non si controlla.
 - Solo i 9 layout del catalogo: contenuti molto diversi vanno spezzati o adattati. Le microapp
   (animazioni e interazioni dentro una slide) si fanno a mano, solo su richiesta.
 - Il renderer non gestisce ancora le note per chi parla né la vista per chi parla in una seconda
