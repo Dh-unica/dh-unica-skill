@@ -37,8 +37,11 @@ candidato. La macchina fa i passi uguali per ogni video; il giudizio sulle scene
    cartella di lavoro scelta dall'utente (di norma fuori da Git, se i media pesano).
 5. **Nessun upscaling e nessuna immagine generata.** La conversione resta alla risoluzione nativa;
    l'AI trascrive e propone, non inventa immagini né voci.
-6. **Il glossario si dichiara.** Le parole suggerite a Whisper (nomi propri, toponimi) sono scritte nella
-   configurazione e nell'intestazione della trascrizione.
+6. **Glossario e sostituzioni si dichiarano.** Le parole suggerite a Whisper (nomi propri, toponimi) sono
+   scritte nella configurazione e nell'intestazione della trascrizione. Se il glossario non basta («Vilasor»
+   per «Villasor»), le `sostituzioni` della configurazione correggono dopo la trascrizione, a parole
+   intere: ogni coppia è annotata con il numero di occorrenze nel Markdown, nel WebVTT e nel rapporto, e
+   la trascrizione resta automatica e non verificata.
 7. Testi per l'utente in italiano corretto, con gli accenti. Niente credenziali: la skill non ne usa.
 
 ## Domande all'avvio
@@ -74,7 +77,8 @@ Chiedi solo quello che non è già chiaro dalla richiesta o dalla configurazione
    l'esito scena per scena (candidato giusto, sbagliato con il file giusto, nessun file da abbinare),
    scrivere il nome ed esportare `firme-<id>.csv`. Poi:
    `capitolo.py --config <file> <id> --unisci firme-<id>.csv` scrive `scene-firmate.csv`: solo le scene
-   con esito e firma diventano «persona: Nome, data». Il file automatico `scene.csv` non cambia.
+   con esito e firma diventano «persona: Nome, data». Un esito che non è tra quelli ammessi (conferma,
+   corretto, nessuno) ferma l'unione con un errore che li elenca. Il file automatico `scene.csv` non cambia.
 7. **Git**, se il lavoro sta in un repository: un branch per task, commit convenzionali, mai su `main`;
    i media e le cartelle di lavoro non si committano.
 

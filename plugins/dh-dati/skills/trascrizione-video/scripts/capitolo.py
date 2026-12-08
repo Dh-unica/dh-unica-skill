@@ -90,13 +90,17 @@ def p_trascrizione(cfg, cap, p) -> str:
            "--vtt", str(p["vtt"]), "--lingua", cfg["lingua"], "--modello", cfg["modello"]]
     if cap["glossario"]:
         cmd += ["--glossario", ", ".join(cap["glossario"])]
+    for sbagliato, giusto in cap["sostituzioni"].items():
+        cmd += ["--sostituisci", f"{sbagliato}={giusto}"]
     if cap["sha256"]:
         cmd += ["--sha256", cap["sha256"]]
     _, out = lancia(cmd, uv=True)
     if p["vtt"].exists() is False:
         return "nessun parlato riconosciuto"
     riga = next((r for r in out.splitlines() if r.startswith("Modello")), "")
-    return riga.split(" su ")[-1].strip() or "Whisper"
+    nota = riga.split(" su ")[-1].strip() or "Whisper"
+    sost = next((r.split(":", 1)[1].strip() for r in out.splitlines() if r.startswith("Sostituzioni:")), "")
+    return f"{nota} · sostituzioni dopo la trascrizione: {sost}" if sost else nota
 
 
 def p_confronto(cfg, cap, p) -> str:
@@ -170,7 +174,9 @@ def piano(cfg: dict, cap: dict) -> list[dict]:
         {"nome": "conversione", "attivo": True, "ingressi": [cap["video"]], "uscite": [p["mp4"]], "f": p_conversione,
          "parametri": {"crf": cfg["crf"], "preset": cfg["preset"], "soglia": s["interlacciato"]}},
         {"nome": "trascrizione", "attivo": True, "ingressi": [cap["video"]], "uscite": [p["md"]], "f": p_trascrizione,
-         "parametri": {"glossario": cap["glossario"], "lingua": cfg["lingua"], "modello": cfg["modello"]}},
+         "parametri": {"glossario": cap["glossario"], "lingua": cfg["lingua"], "modello": cfg["modello"],
+                       # solo se ci sono: senza, lo stato dei capitoli già fatti resta valido
+                       **({"sostituzioni": cap["sostituzioni"]} if cap["sostituzioni"] else {})}},
         {"nome": "confronto", "attivo": bool(cap["copione"]), "ingressi": [cap["copione"]["file"], p["vtt"]] if cap["copione"] else [],
          "uscite": [p["confronto"], p["confronto_json"]], "f": p_confronto,
          "parametri": {"copione": {k: str(v) for k, v in (cap["copione"] or {}).items()}}},
@@ -281,7 +287,11 @@ def main() -> int:
         ap.error(f"passi sconosciuti: {sorted(solo - set(PASSI))}")
     forza = solo if a.forza else set()
     if a.unisci:
-        unisci(cfg, capitoli[0], a.unisci)
+        try:
+            unisci(cfg, capitoli[0], a.unisci)
+        except (ValueError, OSError, KeyError) as e:
+            print(f"firme non unite: {e}", file=sys.stderr)
+            return 2
         scrivi_rapporto(cfg, capitoli[0], {})
         return 0
     rapporti, falliti = [], []

@@ -28,6 +28,7 @@ I percorsi relativi si risolvono rispetto a queste radici; `~` e percorsi assolu
 | `soglie.hash` | `0.88` | somiglianza minima (dHash+pHash) per accettare un candidato |
 | `soglie.orb` | `30` | corrispondenze ORB coerenti per accettare un candidato |
 | `soglie.passo` | `1.0` | secondi tra i fotogrammi dei video candidati |
+| `sostituzioni` | nessuna | coppie `"sbagliato": "giusto"` applicate dopo Whisper, a parole intere (maiuscole e minuscole contano): per i nomi propri che il glossario non basta a far scrivere bene. Ogni coppia si conta e si dichiara (intestazione del Markdown, `NOTE` del WebVTT, rapporto); il testo resta «generato in automatico, non verificato». Cambiare le coppie rifà il passo di trascrizione. Ogni capitolo può aggiungerne o cambiarne |
 | `mappa_fonti` | nessuna | CSV `file,segnatura,tipo` per riempire segnatura e tipo dei file trovati |
 | `immagini`, `video_candidati` | vuote | cartelle dei candidati (ricorsive); ogni capitolo può sostituirle |
 
@@ -40,6 +41,7 @@ I percorsi relativi si risolvono rispetto a queste radici; `~` e percorsi assolu
 | `titolo` | no | titolo mostrato nei rapporti (default: l'id) |
 | `sha256` | no | checksum dal catalogo, scritto nell'intestazione della trascrizione |
 | `glossario` | no | elenco di parole suggerite a Whisper |
+| `sostituzioni` | no | coppie `"sbagliato": "giusto"` in più rispetto a quelle comuni (a parità di «sbagliato» vale quella del capitolo) |
 | `copione` | no | `{"file": ..., "da": "<espressione regolare>", "a": "<espressione regolare>"}`: il testo parte dalla riga che corrisponde a `da` (esclusa: è il titolo) e arriva alla riga che corrisponde ad `a` (esclusa) o alla fine. I commenti HTML (segnapagina) si ignorano |
 | `voce_sola` | no | `{"voce": "<file audio>", "tratti": "inizio:ritardo,...", "punti": "s,s,s"}`: rifà il video con la sola voce. I tratti si misurano abbinando le parole della voce a quelle del video; `punti` (secondi su cui misurare lo scarto) è facoltativo |
 | `immagini`, `video_candidati` | no | sostituiscono le cartelle comuni |

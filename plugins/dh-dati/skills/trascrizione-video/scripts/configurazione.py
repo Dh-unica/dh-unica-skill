@@ -22,9 +22,10 @@ PREDEFINITI = {
     },
     "immagini": [],
     "video_candidati": [],
+    "sostituzioni": {},   # coppie «sbagliato»: «giusto» applicate dopo Whisper (nomi propri)
 }
 CAMPI_CAPITOLO = {"id", "video", "titolo", "copione", "glossario", "voce_sola", "immagini",
-                  "video_candidati", "escludi", "sha256"}
+                  "video_candidati", "escludi", "sha256", "sostituzioni"}
 SOGLIE_NOTE = set(PREDEFINITI["soglie"])
 
 
@@ -47,6 +48,13 @@ def _unisci(base: dict, sopra: dict) -> dict:
 def _percorso(radice: Path, valore: str) -> Path:
     p = Path(valore).expanduser()
     return p if p.is_absolute() else (radice / p).resolve()
+
+
+def _sostituzioni(valore, dove: str) -> dict[str, str]:
+    if not isinstance(valore, dict) or not all(isinstance(k, str) and k.strip() and isinstance(v, str)
+                                                for k, v in valore.items()):
+        raise ErroreConfigurazione(f"{dove}: «sostituzioni» vuole coppie «sbagliato»: «giusto» (testi, senza chiavi vuote)")
+    return dict(valore)
 
 
 def _capitolo(c: dict, globale: dict, radice: Path, media: Path) -> dict:
@@ -79,6 +87,7 @@ def _capitolo(c: dict, globale: dict, radice: Path, media: Path) -> dict:
         "immagini": [_percorso(media, p) for p in c.get("immagini", globale["immagini"])],
         "video_candidati": [_percorso(media, p) for p in c.get("video_candidati", globale["video_candidati"])],
         "escludi": list(c.get("escludi") or []),
+        "sostituzioni": {**globale["sostituzioni"], **_sostituzioni(c.get("sostituzioni", {}), f"capitolo {c['id']}")},
     }
 
 
@@ -98,6 +107,7 @@ def leggi(percorso: Path, media: Path | None = None, uscita: Path | None = None)
     ignote = set(dati.get("soglie", {})) - SOGLIE_NOTE
     if ignote:
         raise ErroreConfigurazione(f"soglie sconosciute: {sorted(ignote)}")
+    _sostituzioni(dati.get("sostituzioni", {}), "configurazione")
     comune = _unisci(PREDEFINITI, {k: v for k, v in dati.items() if k != "capitoli"})
     radice = _percorso(percorso.parent, comune.get("radice", "."))
     media_dir = Path(media).expanduser().resolve() if media else _percorso(radice, comune.get("media", "."))
