@@ -205,6 +205,20 @@ def test_misura_non_usa_le_copie_della_foto_nascosta():
     assert giuste_uno == []
 
 
+def test_misura_con_quota_nascosta_usa_solo_le_foto_restanti():
+    fs, et = _serie()
+    m = misura_mod.misura(fs, et, {}, [], CARTELLE, 90, 0.95, quota_nascosta=0.5)
+    assert 0 < m["casi"] < 8                      # solo una parte, scelta in modo stabile
+    assert m == misura_mod.misura(fs, et, {}, [], CARTELLE, 90, 0.95, quota_nascosta=0.5)
+    tutte = misura_mod.misura(fs, et, {}, [], CARTELLE, 90, 0.95, quota_nascosta=1.0)
+    assert tutte["casi"] == 8 and tutte["con_proposta"] == 0  # senza nessuna foto nota non c'è sequenza
+
+
+def test_misura_nascosta_stabile_tra_percorsi():
+    assert misura_mod._nascosta("a/b.jpg", 0.5) == misura_mod._nascosta("a/b.jpg", 0.5)
+    assert not misura_mod._nascosta("a/b.jpg", 0.0) and misura_mod._nascosta("a/b.jpg", 1.0)
+
+
 def test_misura_senza_vicini_dice_nessuna_proposta():
     f = [foto("archivio/fascicoli/Uno/0.jpg", 0.0)]
     m = misura_mod.misura(f, {f[0]["rel"]: "doc-uno"}, {}, [], CARTELLE, 90, 0.95)
@@ -305,6 +319,7 @@ def test_pagina_ha_foto_proposta_e_avviso_di_non_verificato():
     assert "anteprima non disponibile" in html  # b.jpg e c.jpg senza miniatura
     for esito in firme.ESITI:
         assert f'value="{esito}"' in html
+    assert "Applica al gruppo" in html and '"gruppo": "g1"' in html
 
 
 def test_pagina_non_si_rompe_con_caratteri_speciali_nel_nome():

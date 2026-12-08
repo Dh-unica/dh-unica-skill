@@ -179,28 +179,35 @@ def cmd_proponi(args) -> None:
         print(f"  {k}: {v}")
 
 
+SCENARI = [("una alla volta (leave-one-out)", None), ("metà nascosta", 0.5), ("80% nascosto", 0.8)]
+
+
 def cmd_misura(args) -> None:
     cfg, foto, simili = _carica(args)
     et = etichette_note(foto, cfg)
-    m = misura_mod.misura(foto, et, simili, registro(cfg), cfg["cartelle_documento"], cfg["soglie"]["pausa_s"],
-                          cfg["soglie"]["doppione"], cfg["soglie"]["punteggio_minimo"])
+    sg = cfg["soglie"]
+    risultati = [(nome, q, misura_mod.misura(foto, et, simili, registro(cfg), cfg["cartelle_documento"], sg["pausa_s"],
+                                             sg["doppione"], sg["punteggio_minimo"], q)) for nome, q in SCENARI]
     righe = [f"# Misura dell'abbinamento sui casi noti ({date.today().isoformat()})", "",
-             "Generato in automatico da `abbina_immagini.py misura` (leave-one-out: l'etichetta di una foto e quelle delle sue copie "
-             "sono nascoste, le regole `registro` e `cartella` non si usano).", "",
-             f"- casi noti: {m['casi']}",
-             f"- con una proposta: {m['con_proposta']}",
-             f"- proposte giuste: {m['giuste']}",
-             f"- giuste su tutti i casi: {m['su_tutti']:.1%}",
-             f"- giuste sulle proposte fatte: {m['sulle_proposte']:.1%}", "",
-             "| regola | proposte | giuste |", "|---|---:|---:|"]
-    righe += [f"| {k} | {v['proposte']} | {v['giuste']} |" for k, v in m["per_regola"].items()]
-    righe += ["", f"## Errori ({len(m['errori'])})", ""]
-    righe += [f"- `{e['rel']}`: noto {e['veri']}, proposto {e['proposta']['documento']} ({e['proposta']['regola']}, {e['proposta']['punteggio']})"
-              for e in m["errori"]]
-    righe += ["", f"## Senza proposta ({len(m['senza_proposta'])})", ""] + [f"- `{r}`" for r in m["senza_proposta"]]
+             "Generato in automatico da `abbina_immagini.py misura`. Casi noti: le foto la cui etichetta viene da `registro` o "
+             f"`cartella` ({len(et)} su {len(foto)}). Si nascondono le etichette di alcune foto e delle loro copie (stesso nome e "
+             "stessa ora di scatto) e si guarda se `doppione` e `sequenza` le ritrovano. Soglie: "
+             f"pausa {sg['pausa_s']} s, doppione {sg['doppione']}, punteggio minimo {sg['punteggio_minimo']}; "
+             "non tarate su questi casi.", "",
+             "| scenario | casi | con proposta | giuste | giuste su tutti i casi | giuste sulle proposte |",
+             "|---|---:|---:|---:|---:|---:|"]
+    for nome, _, m in risultati:
+        righe.append(f"| {nome} | {m['casi']} | {m['con_proposta']} | {m['giuste']} | {m['su_tutti']:.1%} | {m['sulle_proposte']:.1%} |")
+    for nome, _, m in risultati:
+        righe += ["", f"## {nome}", "", "| regola | proposte | giuste |", "|---|---:|---:|"]
+        righe += [f"| {k} | {v['proposte']} | {v['giuste']} |" for k, v in m["per_regola"].items()]
+        righe += ["", f"Errori ({len(m['errori'])}):", ""]
+        righe += [f"- `{e['rel']}`: noto {e['veri']}, proposto {e['proposta']['documento']} "
+                  f"({e['proposta']['regola']}, {e['proposta']['punteggio']})" for e in m["errori"]]
+        righe += ["", f"Senza proposta ({len(m['senza_proposta'])}):", ""] + [f"- `{r}`" for r in m["senza_proposta"]]
     cfg["_uscita"].mkdir(parents=True, exist_ok=True)
     (cfg["_uscita"] / "misura.md").write_text("\n".join(righe) + "\n", encoding="utf-8")
-    print("\n".join(righe[3:13]))
+    print("\n".join(righe[7:11]))
 
 
 def cmd_pagina(args) -> None:

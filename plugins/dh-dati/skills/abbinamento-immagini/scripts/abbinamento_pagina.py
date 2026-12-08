@@ -29,8 +29,8 @@ figure{margin:0}figcaption{font-size:.78rem;color:#4a5b52}
 img{max-width:100%;height:auto;border:1px solid #cfd6d1;background:#111}
 .vuoto{display:block;padding:2rem 0;text-align:center;color:#6b7a72;border:1px dashed #9aa79f}
 .proposta{font-size:.9rem}.proposta dt{font-weight:600;font-size:.78rem;color:#4a5b52}.proposta dd{margin:0 0 .3rem}
-.campi{grid-column:1/-1;display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
-@media (max-width:760px){.foto{grid-template-columns:1fr}}
+.campi{grid-column:1/-1;display:grid;gap:.4rem;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:end}
+@media (max-width:760px){.foto{grid-template-columns:1fr}header{position:static}}
 """
 
 JS = """
@@ -50,6 +50,12 @@ function filtra(){const m=$('filtro').value,s=parseFloat($('soglia').value)||0;
   FOTO.forEach((f,n)=>{const el=$('foto-'+n),e=$('esito-'+n).value;let v=true;
     if(m==='aperte')v=!e; else if(m==='senza')v=!f.documento; else if(m==='deboli')v=!e&&f.punteggio<s;
     else if(m==='fatte')v=!!e; el.hidden=!v;});}
+function gruppo(n){const g=FOTO[n].gruppo,e=$('esito-'+n).value,d=$('documento-'+n).value;
+  if(!e){alert('Scegli prima l\\u2019esito di questa foto.');return;}
+  const dest=FOTO.map((f,i)=>i).filter(i=>i!==n&&FOTO[i].gruppo===g&&!$('esito-'+i).value);
+  if(!dest.length){alert('Le altre foto del gruppo hanno gi\\u00e0 un esito.');return;}
+  if(!confirm('Applico lo stesso esito'+(d?' e documento':'')+' a '+dest.length+' foto del gruppo che non ne hanno uno? Guardale prima.'))return;
+  dest.forEach(i=>{$('esito-'+i).value=e;$('documento-'+i).value=d;salva(i);});}
 function csv(v){v=String(v);return /[",\\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
 function esporta(){const chi=$('firmato_da').value.trim();
   if(!chi){alert('Scrivi il tuo nome in «Verificato da» prima di esportare.');return;}
@@ -85,7 +91,7 @@ def genera(id_: str, titolo: str, proposte: list[dict], documenti: list[dict], m
             punti = float(p.get("punteggio") or 0)
         except ValueError:
             punti = 0.0
-        meta.append({"foto": p["foto"], "documento": p.get("documento", ""), "punteggio": punti})
+        meta.append({"foto": p["foto"], "gruppo": p.get("gruppo", ""), "documento": p.get("documento", ""), "punteggio": punti})
         proposta = (f'{html.escape(doc.get("titolo") or p["documento"])}' if p.get("documento")
                     else '<em>nessuna proposta</em>')
         blocchi.append(f"""
@@ -103,6 +109,7 @@ def genera(id_: str, titolo: str, proposte: list[dict], documenti: list[dict], m
   <label>Esito<select id="esito-{n}" onchange="salva({n})">{opzioni}</select></label>
   <label>Documento giusto (se la proposta è sbagliata)<input id="documento-{n}" list="documenti" oninput="salva({n})"></label>
   <label>Note<textarea id="note-{n}" rows="2" oninput="salva({n})"></textarea></label>
+  <button type="button" onclick="gruppo({n})" title="Copia esito e documento sulle altre foto dello stesso gruppo di scatti che non hanno un esito">Applica al gruppo</button>
  </div>
 </section>""")
     js = JS % {"id": json.dumps(id_), "foto": json.dumps(meta)}
