@@ -1,0 +1,28 @@
+// Modello di configurazione per /dh-dati:trascrizione-video. Copialo nel repository del progetto,
+// togli i commenti che non servono e compila i capitoli. Vedi references/configurazione.md.
+{
+  // "radice": ".",                 // di default: la cartella di questo file
+  // "media": "/percorso/dei/media", // di default: la radice
+  "uscita": "lavoro-video",
+  // "mappa_fonti": "mappa-fonti.csv", // CSV file,segnatura,tipo (facoltativo)
+  "lingua": "it",
+  "modello": "large-v3",
+  "immagini": ["archivio/immagini"],
+  "video_candidati": ["archivio/video", "archivio/render"],
+  "capitoli": [
+    {
+      "id": "01-primo-capitolo",
+      "titolo": "Primo capitolo",
+      "video": "dvd/01_primo_capitolo.mpg",
+      "glossario": ["Nome Proprio", "Toponimo"],
+      "copione": {"file": "testi/copione.md", "da": "^1\\. Primo capitolo", "a": "^2\\. "},
+      "escludi": ["01_primo_capitolo.mpg"]
+    }
+    // ,
+    // {
+    //   "id": "02-con-voce-sola",
+    //   "video": "dvd/02.mpg",
+    //   "voce_sola": {"voce": "dvd/voci/02.wav", "tratti": "0:5.9,12.0:6.4"}
+    // }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "dh-dati",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Dati di ricerca del DH: dalla fonte (PDF/OCR, fogli, archivi, Zenodo) a esperienze esplorabili pubblicabili.",
   "author": {
     "name": "Alessandro Capra (@caprowsky)",
@@ -11,6 +11,8 @@
   "license": "MIT",
   "keywords": [
     "dataset",
+    "trascrizione",
+    "video",
     "zenodo",
     "github-pages",
     "wordpress",
