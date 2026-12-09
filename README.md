@@ -107,7 +107,7 @@ done
 ```
 
 <p align="center">
-  <img src="docs/img/installazione-claude-code.png" alt="Terminale: claude plugin marketplace add Dh-unica/dh-unica-skill aggiunge il marketplace, claude plugin install dh-dati@dh-unica-skill installa il plugin, claude plugin details mostra le cinque skill di dh-dati" width="860">
+  <img src="docs/img/installazione-claude-code.png" alt="Terminale: claude plugin marketplace add Dh-unica/dh-unica-skill aggiunge il marketplace, claude plugin install dh-dati@dh-unica-skill installa il plugin, claude plugin details mostra le cinque skill di dh-dati" width="820">
   <br><sub>L'installazione dal terminale, con l'output vero di Claude Code (9 dicembre 2026).</sub>
 </p>
 
