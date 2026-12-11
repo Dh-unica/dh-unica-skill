@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.3.3] - 2026-12-11
+
+### Aggiunto
+- `creazione-slide`: nel §3 del riferimento la slide finale con i ringraziamenti e l'invito ad aderire al DH
+  (indirizzo e codice QR generato in locale, una riga su chi può aderire); nel §7 la lettura del QR dalla
+  foto della slide e dal PDF (#38).
+
 ## [1.3.2] - 2026-12-11
 
 ### Corretto
