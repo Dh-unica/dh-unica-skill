@@ -4,6 +4,13 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.3.2] - 2026-12-11
+
+### Corretto
+- `creazione-slide`: nel §1 del riferimento, quando il DH presenta il progetto di un altro soggetto la slide
+  del progetto viene subito dopo la copertina (chi, quando, che tipo di progetto, chi l'ha finanziato) e il
+  Centro dopo; i crediti si scrivono come li dà l'autore e il contrasto con le fonti si segnala (#36).
+
 ## [1.3.1] - 2026-12-11
 
 ### Corretto
