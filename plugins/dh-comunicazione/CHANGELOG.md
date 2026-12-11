@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni [Sem
 Ogni modifica pubblicata incrementa `version` in `.claude-plugin/plugin.json`: senza, i collaboratori
 non ricevono l'aggiornamento.
 
+## [1.3.1] - 2026-12-11
+
+### Corretto
+- `creazione-slide`: la storia pubblica (e il public engagement) è la co-produzione della conoscenza del
+  passato con pubblici diversi, non il racconto per chi non è specialista. Corretto l'esempio della scheda
+  comune nel §3 del riferimento, aggiunte la formula di Giampaolo Salice e le formule da evitare, e la regola
+  11 in `SKILL.md` (#34).
+
 ## [1.3.0] - 2026-12-08
 
 ### Aggiunto
