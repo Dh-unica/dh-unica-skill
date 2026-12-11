@@ -59,7 +59,20 @@ seminari, incontri con enti e professionisti. Si leggono **prima di scrivere i t
 - **Il cuore del messaggio si spiega con un oggetto concreto.** Non «il DH fa dialogare le discipline», ma
   un oggetto (una stanza, un documento, un edificio) davanti a cui ogni disciplina fa la sua domanda e
   porta una parte della scheda comune: lo storico la fonte, l'archivista la segnatura, l'architetto misure
-  e certezza, l'informatico il legame tra modello e fonte, la storia pubblica il racconto.
+  e certezza, l'informatico il legame tra modello e fonte, la storia pubblica le fonti e le domande che
+  nascono con il pubblico (vedi sotto).
+- **La storia pubblica è co-produzione della conoscenza, non divulgazione.** Non è il racconto per chi non
+  è specialista né la comunicazione semplificata della storia: quella ne è una parte marginale. È la
+  co-produzione della conoscenza del passato: pubblici diversi, anche non di storici, partecipano alla
+  formulazione della domanda, alla ricerca e alla co-costruzione delle fonti e, in certi casi, alla loro
+  interpretazione, in modo professionale, autorevole e scientifico, anche fuori dall'università. Lo stesso
+  vale per il public engagement: coinvolgimento attivo del pubblico nella produzione di conoscenza, non
+  trasmissione dall'alto. Formula da usare: «Storia pubblica: la co-produzione della conoscenza del
+  passato», con la domanda «Come si co-costruisce una fonte coinvolgendo diversi tipi di pubblico?». Da
+  evitare: «il racconto per chi non è specialista», «raccontare a tutti», «divulgazione», «rendere
+  accessibile», «tradurre per il grande pubblico». È la correzione di Giampaolo Salice sulle slide del
+  dicembre 2026: secondo lui è la visione sbagliata che i modelli AI ripropongono di solito, quindi si
+  controlla in ogni testo che nomina la storia pubblica, slide e note comprese.
 - **Il caso concreto si racconta per intero**: una linea del tempo con date e fonti, le domande ancora
   aperte, che cosa è ipotesi e che cosa è documentato.
 - **Prima e dopo, passo per passo.** Il modo in cui si lavorava prima si mostra come flusso: passaggi,

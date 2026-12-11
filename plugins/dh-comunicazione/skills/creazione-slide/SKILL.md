@@ -49,6 +49,9 @@ Genera presentazioni nello stile grafico ufficiale **DH UNICA** (dh.unica.it). R
    crediti. Il logo del promotore lo fornisce l'utente.
 10. **Si controlla a schermo**: screenshot di ogni slide a 1920 × 1080 guardati uno per uno (sovrapposizioni,
     testo sulle fonti, etichette tagliate), prova dei comandi nel browser. Il codice da solo non basta.
+11. **Storia pubblica e public engagement** sono co-produzione della conoscenza del passato con pubblici
+    diversi, non racconto o divulgazione per chi non è specialista: formula e formule da evitare nel §3 di
+    `${CLAUDE_SKILL_DIR}/references/presentazioni-istituzionali.md`.
 
 ## Domande all'avvio
 
