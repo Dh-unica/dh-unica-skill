@@ -93,6 +93,14 @@ seminari, incontri con enti e professionisti. Si leggono **prima di scrivere i t
   2000, la pandemia di Covid-19, la crescita delle capacità degli agenti AI), per dire che l'AI non è uno
   strumento in più per l'umanistica digitale ma cambia il modo di fare ricerca, e che nel DH ci sono le
   competenze per leggere quella curva.
+- **Dopo la chiusura, grazie e adesione.** L'ultima slide ringrazia chi ha invitato, i promotori e i
+  finanziatori del progetto presentato e il pubblico, e invita ad aderire al DH con l'indirizzo
+  (`dh.unica.it/persone/domanda-di-adesione`) e un codice QR. Una riga dice chi può aderire, ripresa dalla
+  pagina «Come aderire» letta il giorno stesso (oggi: docenti e ricercatori dei dipartimenti aderenti, e i
+  dipartimenti; assegnisti, borsisti, dottorandi e specializzandi collaborano), perché il pubblico di un
+  convegno è spesso esterno all'Università. Il QR si genera in locale (per esempio con la libreria Python
+  `qrcode`, in SVG), mai con un servizio in rete, così la presentazione funziona anche senza connessione.
+  L'indirizzo sta su una riga sola: se va a capo su un trattino sembra spezzato.
 - **Esempi storici e documentati, non apologhi.** Accanto a un fatto storico (la pandemia) va un altro
   fatto storico con dati da fonte primaria, non una leggenda o un esperimento mentale: la scacchiera e il
   grano è stata scartata e sostituita dalla crescita di Internet (213 computer nel 1981, 72 milioni nel
@@ -182,5 +190,7 @@ generato dalla pagina.
    da fonte primaria, nessun apologo.
 5. Grafici: scala dichiarata a schermo, etichette che non toccano la curva in nessuna scala.
 6. Relatore, promotori e loghi in copertina e nei crediti.
+   Il codice QR della slide finale si legge dalla foto della slide e dalla pagina del PDF (per esempio con
+   `cv2.QRCodeDetector` di OpenCV) e porta all'indirizzo scritto sotto.
 7. PDF e PPTX rifatti dopo l'ultima modifica e aperti per controllo (il PPTX anche con il validatore della
    skill pptx); il clic animato va provato in PowerPoint.
