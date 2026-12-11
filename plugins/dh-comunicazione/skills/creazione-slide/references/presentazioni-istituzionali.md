@@ -13,6 +13,15 @@ seminari, incontri con enti e professionisti. Si leggono **prima di scrivere i t
   dà il supporto tecnologico, la copertina lo dice in una frase («Un progetto dell'associazione X con il
   supporto tecnologico del DH UNICA») accanto al logo del promotore. Il logo torna nei crediti finali.
   Il file del logo lo fornisce il promotore: si chiede, non si cerca sul web.
+- **Prima il progetto, poi il Centro.** Se il DH presenta il progetto di un altro soggetto, la slide del
+  progetto viene subito dopo la copertina, perché è l'inizio del percorso: chi l'ha fatto, quando, che tipo
+  di progetto è (per esempio «un progetto di storia pubblica») e chi l'ha finanziato. Le slide sul Centro
+  vengono dopo, come risposta a quel progetto. In una revisione la slide del caso stava al sesto posto,
+  dopo tre slide sul Centro, ed è stata portata al secondo.
+- **I crediti come li dà l'autore.** Promotore, finanziatore e collaboratori si scrivono come li indica
+  l'autore del progetto. Se la sua indicazione contrasta con le fonti (crediti di un DVD, colophon di un
+  volume, loghi), nelle sue slide si segue l'autore e il contrasto si segnala a chi coordina, perché lo
+  sciolga con gli autori: non si corregge in silenzio né il testo delle slide né le fonti.
 - **Le note per chi parla sono scritte per quel relatore.** Se il relatore è uno degli autori del lavoro
   presentato, le note sono in prima persona e non gli spiegano quello che sa già. Le note non contengono
   riferimenti interni (vedi §2): spesso il relatore le legge in sala con lo schermo duplicato.
